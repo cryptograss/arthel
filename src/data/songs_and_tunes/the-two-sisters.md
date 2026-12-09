@@ -148,7 +148,7 @@ As with many traditionals which find themselves refreshed at campfires and festi
 
 If you've read this far, and if you love this song, I encourage you to take a moment to set aside whatever else you're doing and listen to this version by **Jerry Garcia and David Grisman** from **1992** at Warfield Theater - and consider that this song traveled 334 years as documented above to land in this room, with these instruments, and this packed-in crowd. There's decidedly _nothing_ original here; this is a pure traditional. Taste the acid on the tongue of the fiddle, as Joe Craven enters the scene on cue. This is what rebirth looks like:
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/6CQ616RZH_Q?si=EdRiNjMjaEXC7-3S" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<button type="button" class="jh-tape-screen" data-embed="https://www.youtube-nocookie.com/embed/6CQ616RZH_Q" aria-label="Play: Jerry Garcia and David Grisman, The Warfield, 1992"><i class="px-play"></i><span class="jh-tape-word">press to load</span></button>
 
 Understand that this room is something of a mecca for deadheads - in 1980, The Grateful Dead played a run of 15 nights there, celebrating their 15th anniversary. For The Two Sisters to land there after three and a half centuries is an exercise in genuine human time and space travel.
 
@@ -163,13 +163,13 @@ Given that The Two Sisters is well-documented for centuries, and appears in seve
 
 However, Jerry Garcia's discovery and development of the song was certainly instrumental in recovering it from relative obscurity.
 
-Around the same time as the Warfield performance above, Garcia and Grisman recorded what I surmise is the most widely heard version among our fanbase, for [their Shady Grove record](https://www.youtube.com/embed/SybfYzby9UI).  The record was released in **1996**, posthumously in the case of Garica, who died in 1995.
+Around the same time as the Warfield performance above, Garcia and Grisman recorded what I surmise is the most widely heard version among our fanbase, for [their Shady Grove record](https://www.youtube-nocookie.com/embed/SybfYzby9UI).  The record was released in **1996**, posthumously in the case of Garica, who died in 1995.
 
 Some things I want to note about the *Shady Grove*   version:
 
 * Garcia sings here with very little drama or pathos; it has the sound of a straight Appalachian traditional (which on one hand I adore and aspire to be able to do, but on the other is different from some of my other favorite versions, which I'll describe below).
 * At the end, you can hear him saying, presumably to his fellow session players or the audio engineer (David Dennison), "that's all there is to that tune."
-* Bryan Bowers plays an autoharp here that is clearly included as an homage to [the 1969 Kilby Snow version](https://www.youtube.com/embed/qi6sCxYhNow), but which has its own lovely soul and does not borrow heavily from Snow's solos.
+* Bryan Bowers plays an autoharp here that is clearly included as an homage to [the 1969 Kilby Snow version](https://www.youtube-nocookie.com/embed/qi6sCxYhNow), but which has its own lovely soul and does not borrow heavily from Snow's solos.
 
 There is one other, earlier, notable version by Garcia: the [1987 recording with The Jerry Garcia Acoustic Band](https://www.youtube.com/watch?v=bxleZ6U8498). Notable in this version is the shortened lines in first verse.
 
@@ -181,7 +181,7 @@ Nearly every version after this point has one of two qualities:
 * It is a direct homage to the Garcia/Grisman version, with the same verses and melody, or
 * It is an intentional departure from the Garcia/Grisman version, with verses and sound from other lineages (especially "Binnorie"), and fit to play in Old Time circles.
 
-There is one version that has both: [a **2009** cut by **Julie Fowlis**](https://www.youtube.com/embed/t8O4on493oM), a Scottish Gaelic rivival icon and multi-instrumentalist powerhouse. Fowlis' version has the structure and verse of the Garcia version, but with every other verse sung in Scottish Gaelic, with new-agey harmonies.
+There is one version that has both: [a **2009** cut by **Julie Fowlis**](https://www.youtube-nocookie.com/embed/t8O4on493oM), a Scottish Gaelic rivival icon and multi-instrumentalist powerhouse. Fowlis' version has the structure and verse of the Garcia version, but with every other verse sung in Scottish Gaelic, with new-agey harmonies.
 
 Another compelling version with a harmonic focus is [the one by Gillian Welch and David Rawlings for the Soundcatcher sountrack](https://www.youtube.com/watch?v=MtnKT2ipRgs). This version includes a dose of Welch and Rawlings' commitment to haunting dissonance, and also includes some lyrics which are quite old, and others which appear, as far as I can tell, for the first time. For example, in this version, the sisters are from County Clare, Ireland. And while I can find references in reviews to the sisters being from County Clare, unless I'm missing something, this 2001 version is the first time this detail appears in the song.
 

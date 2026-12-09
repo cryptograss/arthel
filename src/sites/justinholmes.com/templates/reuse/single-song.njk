@@ -115,6 +115,7 @@
                 <div class="row">
                     {% if media.youtube %}
                     {% set url = media.youtube %}
+                    {% set embed_title = media.artist %}
                     {% include 'partials/youtube.njk' %}
                     {% endif %}
                 </div>

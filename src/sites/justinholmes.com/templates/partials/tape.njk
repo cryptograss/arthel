@@ -1,6 +1,7 @@
-{# One video, as a tape: nothing is asked of YouTube until it is pressed (js/index.js). #}
+{# One video, as a tape: nothing is asked of YouTube until it is pressed (js/index.js),
+   and then by youtube-nocookie.com, with no share token (utils/embeds.js). #}
 <li class="jh-tape">
-    <button type="button" class="jh-tape-screen" data-embed="{{ tape.url }}" aria-label="Play: {{ tape.title | escape }}">
+    <button type="button" class="jh-tape-screen" data-embed="{{ tape.url | quiet_embed }}" aria-label="Play: {{ tape.title | escape }}">
         <i class="px-play"></i><span class="jh-tape-word">press to load</span>
     </button>
     <div class="jh-tape-label">

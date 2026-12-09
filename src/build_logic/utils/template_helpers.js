@@ -2,6 +2,7 @@ import nunjucks from "nunjucks";
 import { get_image_from_asset_mapping, imageMapping, unusedImages } from "../asset_builder.js";
 import { getProjectDirs } from "../locations.js";
 import {slugify} from "./text_utils.js";
+import { quietEmbed } from "./embeds.js";
 import { getShowAndSetData } from "../show_and_set_data.js";
 import { AVERAGE_BLOCK_TIME } from "../constants.js";
 import path from 'path';
@@ -63,6 +64,9 @@ export function registerHelpers(site) {
     env.addFilter('slugify', function (string_to_slugify) {
         return slugify(string_to_slugify);
     });
+
+    // A YouTube or Spotify address as an embed that tracks nobody (utils/embeds.js).
+    env.addFilter('quiet_embed', quietEmbed);
 
     // TODO: We removed 'resolveImage', so we now show every image as unused.  No good.
 

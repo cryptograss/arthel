@@ -14,13 +14,15 @@ $(document).ready(function () {
         $(this).attr('aria-expanded', open ? 'true' : 'false');
     });
 
-    // A tape: the video is asked for when it is pressed, and not before.
+    // A tape: the video is asked for when it is pressed, and not before. It plays at once,
+    // since the press was the asking; the address is youtube-nocookie (utils/embeds.js).
     $(document).on('click', '.jh-tape-screen', function () {
         const address = $(this).data('embed');
         if (!address) {
             return;
         }
         const frame = $('<iframe>', {
+            class: 'jh-tape-frame',
             src: address + (String(address).indexOf('?') === -1 ? '?' : '&') + 'autoplay=1',
             title: $(this).attr('aria-label') || 'Video',
             allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',

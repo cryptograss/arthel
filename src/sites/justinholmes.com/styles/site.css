@@ -953,7 +953,8 @@ img {
     color: var(--jh-dim);
 }
 
-.jh-tape iframe {
+.jh-tape iframe,
+.jh-tape-frame {
     display: block;
     width: 100%;
     aspect-ratio: 16 / 9;

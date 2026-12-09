@@ -22,24 +22,24 @@ selected_versions:
     - artist: Jerry Garcia and David Grisman
       album: "Shady Grove"
       year: 1996
-      youtube: "https://www.youtube.com/embed/SybfYzby9UI?si=uyEQNNcmPFsUw-yg"
+      youtube: "https://www.youtube-nocookie.com/embed/SybfYzby9UI"
     - artist: "Billy Strings w/ Greensky Bluegrass"
       year: 2015
-      youtube: "https://www.youtube.com/embed/45eqAfT4vT0?si=1KdFrkXeF-XqgRkl"
+      youtube: "https://www.youtube-nocookie.com/embed/45eqAfT4vT0"
     - artist: "Crooked Still with Lula Wiles"
-      youtube: "https://www.youtube.com/embed/pyiTXWhDwIA?si=uQLVPC0vs8ot8BVi"
+      youtube: "https://www.youtube-nocookie.com/embed/pyiTXWhDwIA"
       year: 2019
     - artist: Gillian Welch and David Rawlings
-      youtube: "https://www.youtube.com/embed/47cAfrhugRQ?si=QcqkZ-tKCaHLf-Kk"
+      youtube: "https://www.youtube-nocookie.com/embed/47cAfrhugRQ"
       album: "Songcatcher: Music from and Inspired by the Motion Picture"
       year: 2001
     - artist: "Julie Fowlis"
       year: 2009
       album: Uam (From Me)
-      youtube: https://www.youtube.com/embed/t8O4on493oM?si=urdNl1bG65mrEcU_
+      youtube: https://www.youtube-nocookie.com/embed/t8O4on493oM
     - artist: "Kilby Snow"
       year: 1969
-      youtube: https://www.youtube.com/embed/qi6sCxYhNow?si=YJMX4phGU56-MHIH
+      youtube: https://www.youtube-nocookie.com/embed/qi6sCxYhNow
 other_resources:
     "Mudcat Discussion Thread": "https://mudcat.org/thread.cfm?threadid=164203"
 
