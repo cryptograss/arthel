@@ -1,6 +1,7 @@
 import { describe, test, expect } from '@jest/globals';
 import nunjucks from 'nunjucks';
 import path from 'path';
+import { quietEmbed } from '../src/build_logic/utils/embeds.js';
 
 /**
  * The pages both sites open on, drawn twice: with nothing read from the rest of cryptograss
@@ -15,6 +16,7 @@ const site = (name) => {
     env.addGlobal('getCryptograssUrl', () => 'https://cryptograss.live');
     env.addGlobal('get_record_metadata', (record) => ({ bandcamp_url: `https://justinholmes.bandcamp.com/album/${record}` }));
     env.addFilter('slugify', (text) => String(text).toLowerCase().replace(/\s+/g, '-'));
+    env.addFilter('quiet_embed', quietEmbed);
     return env;
 };
 
@@ -82,7 +84,7 @@ const pickers_by_instance_count = [
     ['Someone With No Page', picker({ resource_url: '/pickers/someone', total_instance_count: 1, shows_as_array: [{}], studio_versions: [] })],
 ];
 
-const tape = { title: 'Drowsy Maggie w/ David Grier', url: 'https://www.youtube.com/embed/yTI1HoFYbE0', date: 'April 2, 2024', location: 'Nashville, TN' };
+const tape = { title: 'Drowsy Maggie w/ David Grier', url: 'https://www.youtube.com/embed/yTI1HoFYbE0?si=AbCdEf123', date: 'April 2, 2024', location: 'Nashville, TN' };
 const media = { sessions: [tape], live: [tape], talks: [tape] };
 
 const song = (title, more = {}) => ({ title, slug: title.toLowerCase(), resource_url: `/songs/${title.toLowerCase()}`, plays: [{}, {}], ...more });
@@ -164,7 +166,7 @@ describe('justinholmes.com', () => {
             expect(html).toContain('A show at 25519700');
             expect(html).toContain('Next up');                      // the show at block 30,000,000
             expect(html).toContain('Cory Walker');
-            expect(html).toContain('data-embed="https://www.youtube.com/embed/yTI1HoFYbE0"');
+            expect(html).toContain('data-embed="https://www.youtube-nocookie.com/embed/yTI1HoFYbE0"');   // no cookie, no share token
             expect(html).not.toContain('<iframe');                   // nothing asked of anyone until it is pressed
         }
         expect(quiet).not.toContain('play in Rabbithole');
