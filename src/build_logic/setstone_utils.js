@@ -37,7 +37,7 @@ export function generateSetStonePages(shows, outputDir) {
             } else if (showId === '0-22748946') { // Porcupine 2025
                 fakeTicketStubCount = 40;
                 startTokenId = 100;
-            } else if (showId === '0-25247741') {
+            } else if (showId === '0-25254342') { // Bundy Museum, 5 June 2026 (was 0-25247741 until 70fb5e9 corrected its block)
                 fakeTicketStubCount = 20;
                 startTokenId = 140;
             }
