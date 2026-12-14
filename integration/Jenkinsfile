@@ -241,7 +241,7 @@ pipeline {
 
                         // Comment on the commit instead of the PR
                         withCredentials([usernamePassword(credentialsId: 'github-token', usernameVariable: 'GITHUB_USER', passwordVariable: 'GITHUB_TOKEN')]) {
-                            def previewUrls = """🔍 [Preview URLs](https://maybelle.cryptograss.live:8081/build-previews/${COMMIT_SHA}) for ${env.COMMIT_SHA} (${env.BRANCH_NAME})"""
+                            def previewUrls = """🔍 [Preview URLs](https://maybelle.pickipedia.xyz:8081/build-previews/${COMMIT_SHA}) for ${env.COMMIT_SHA} (${env.BRANCH_NAME})"""
                             sh """
                                 curl -X POST \
                                 -H "Authorization: token ${GITHUB_TOKEN}" \

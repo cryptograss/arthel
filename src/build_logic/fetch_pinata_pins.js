@@ -10,7 +10,7 @@ import { fetchCurrentBlockHeight } from './get_current_blockheight.js';
 dotenv.config();
 
 const PINATA_API_URL = 'https://api.pinata.cloud/v3/files/public';
-const DELIVERY_KID_PINNING_URL = process.env.DELIVERY_KID_PINNING_URL || 'https://delivery-kid.cryptograss.live';
+const DELIVERY_KID_PINNING_URL = process.env.DELIVERY_KID_PINNING_URL || 'https://delivery-kid.pickipedia.xyz';
 
 /**
  * Fetch all pins from delivery-kid's local IPFS node

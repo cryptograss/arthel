@@ -22,7 +22,7 @@ import path from 'path';
 import yaml from 'js-yaml';
 
 export const PICKIPEDIA = 'https://pickipedia.xyz';
-export const MAGENTA = 'https://magenta.cryptograss.live';
+export const MAGENTA = 'https://magenta.pickipedia.xyz';
 export const RABBITHOLE = PICKIPEDIA + '/rabbithole/';
 export const BACON = PICKIPEDIA + '/bacon';
 
