@@ -34,7 +34,7 @@ import { getNunjucksEnv } from './utils/template_helpers.js';
 // IPFS Gateway URLs for build-time checks
 const IPFS_GATEWAYS = {
     pinata: 'https://gateway.pinata.cloud/ipfs/',
-    deliveryKid: 'https://ipfs.delivery-kid.cryptograss.live/ipfs/',
+    deliveryKid: 'https://ipfs.delivery-kid.pickipedia.xyz/ipfs/',
     // grasshouse: 'http://localhost:8080/ipfs/',  // Add when configured
 };
 

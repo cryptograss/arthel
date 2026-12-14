@@ -22,7 +22,7 @@ const site = (name) => {
 
 const links = {
     pickipedia: 'https://pickipedia.xyz',
-    magenta: 'https://magenta.cryptograss.live',
+    magenta: 'https://magenta.pickipedia.xyz',
     rabbithole: 'https://pickipedia.xyz/rabbithole/',
     bacon: 'https://pickipedia.xyz/bacon',
     justin: {
@@ -44,7 +44,7 @@ const everything = {
     wiki: { pages: 3465, articles: 1103, edits: 17523, users: 201 },
     tracks,
     tracks_by_record: { '4masks': [tracks[0]], '': [tracks[1]] },
-    tidings: [{ id: 'a', title: 'A <script>alert(1)</script> title', url: 'https://example.com/?a=1&b="2"', host: 'example.com', by: 'justin', comments: 2, talk: 'https://magenta.cryptograss.live/tidings/a/' }],
+    tidings: [{ id: 'a', title: 'A <script>alert(1)</script> title', url: 'https://example.com/?a=1&b="2"', host: 'example.com', by: 'justin', comments: 2, talk: 'https://magenta.pickipedia.xyz/tidings/a/' }],
     graph: { pickers: 1824, records: 255, shows: 315, ties: 48530, names: [] },
     pages: {},
 };

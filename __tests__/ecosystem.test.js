@@ -62,6 +62,8 @@ describe('What the sites read from the rest of cryptograss', () => {
     describe('addresses', () => {
         test("a wiki link's address, for a reader somewhere else", () => {
             expect(wikiHref('/wiki/Kuba_Hejhal')).toBe('https://pickipedia.xyz/wiki/Kuba_Hejhal');
+            expect(wikiHref('https://magenta.pickipedia.xyz/moods/rabbithole/')).toBe('https://magenta.pickipedia.xyz/moods/rabbithole/');
+            // A link from before the move (cryptograss.live lapsed, 13 Dec 2026) still passes through as written.
             expect(wikiHref('https://magenta.cryptograss.live/moods/rabbithole/')).toBe('https://magenta.cryptograss.live/moods/rabbithole/');
             expect(wikiHref('/wiki/Kuba%27s_Last?a=1&amp;b=2')).toBe('https://pickipedia.xyz/wiki/Kuba%27s_Last?a=1&b=2');
             expect(wikiHref('javascript:alert(1)')).toBeNull();
@@ -170,8 +172,8 @@ describe('What the sites read from the rest of cryptograss', () => {
                 ],
             };
             expect(topTidings(answer)).toEqual([
-                { id: 'a', title: 'One', url: 'https://example.com/1', host: 'example.com', by: 'justin', comments: 2, talk: 'https://magenta.cryptograss.live/tidings/a/' },
-                { id: 'e/f', title: 'Five', url: 'http://example.com/5', host: 'example.com', by: '', comments: 0, talk: 'https://magenta.cryptograss.live/tidings/e%2Ff/' },
+                { id: 'a', title: 'One', url: 'https://example.com/1', host: 'example.com', by: 'justin', comments: 2, talk: 'https://magenta.pickipedia.xyz/tidings/a/' },
+                { id: 'e/f', title: 'Five', url: 'http://example.com/5', host: 'example.com', by: '', comments: 0, talk: 'https://magenta.pickipedia.xyz/tidings/e%2Ff/' },
             ]);
             expect(topTidings(answer, { limit: 1 })).toHaveLength(1);
             expect(topTidings({})).toEqual([]);
