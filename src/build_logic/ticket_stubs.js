@@ -1,3 +1,6 @@
+import { keccak256, toBytes } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
+
 /**
  * Which paper ticket stubs belong to which show.
  *
@@ -46,14 +49,20 @@ export function checkTicketStubRuns(shows) {
     return runs;
 }
 
-/** The show's stubs, unclaimed. Their secrets are made in generateSetStonePages. */
+/** The show's stubs, unclaimed. Their secrets are on the paper, and never here (print_ticket_stubs.js). */
 export function unclaimedTicketStubs(run) {
     return Array.from({ length: run.count }, (_, i) => ({
         tokenId: run.first + i,
         claimed: false,
         owner: null,
-        rabbitHash: '',
-        rabbitHashFull: '',
-        secret: '',
     }));
+}
+
+/**
+ * The address a stub is claimed with. Its secret makes a key, in the fan's browser, and the key signs where the
+ * token goes: the secret itself is never sent to the chain, where somebody watching could copy it and claim first.
+ * It works the same for the stubs already sold. Never change it: the paper can't change with it.
+ */
+export function claimAddress(secret) {
+    return privateKeyToAccount(keccak256(toBytes('cryptograss ticket stub 1:' + secret))).address;
 }

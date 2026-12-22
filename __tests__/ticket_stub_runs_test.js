@@ -96,13 +96,34 @@ describe('Claim pages, drawn by the real generator', () => {
         }
     });
 
-    test('no claim page carries its secret', () => {
-        const show = { title: 'Secretive', venue: 'V', locality: 'L', region1: 'R', blockheight: 1, local_date: 'D', sets: {}, ticket_stubs: { first: 900, count: 2 } };
+    test('the public build makes no secret and publishes none', async () => {
+        const { getProjectDirs } = await import('../src/build_logic/locations.js');
+        const site = path.join(getProjectDirs().outputPrimaryRootDir, 'cryptograss.live');
+        fs.rmSync(path.join(site, 'artifacts'), { recursive: true, force: true });
+        const show = { title: 'Public', venue: 'V', locality: 'L', region1: 'R', blockheight: 1, local_date: 'D', sets: {}, ticket_stubs: { first: 900, count: 2 } };
         generate({ '0-1': show });
-        for (const stub of show.ticketStubs) {
-            expect(stub.secret).toMatch(/^[0-9a-f]{64}$/);
-            expect(fs.readFileSync(path.join(claimDir, `${stub.tokenId}.html`), 'utf8').includes(stub.secret)).toBe(false);
+
+        expect(show.ticketStubs.some(stub => 'secret' in stub)).toBe(false);
+        expect(fs.readdirSync(path.join(site, 'artifacts'))).toEqual(['ticket-stubs']);
+        for (const page of [path.join(claimDir, '900.html'), path.join(site, 'artifacts/ticket-stubs/0-1-900.html')]) {
+            expect(fs.readFileSync(page, 'utf8')).not.toMatch(/Rabbit hash|\b[0-9a-f]{64}\b/);
         }
+    });
+
+    test('a claim page reads a secret from after the # and, for the stubs already sold, after the ?', () => {
+        const script = fs.readFileSync(path.join(claimDir, '900.html'), 'utf8')
+            .split('<script>').find(part => part.includes('function populateSecretFromUrl')).split('</script>')[0];
+        const read = (hash, search) => {
+            const input = { value: '' };
+            const document = { readyState: 'complete', addEventListener() {}, getElementById: id => (id === 'secretInput' ? input : null) };
+            const logged = [];
+            new Function('window', 'document', 'console', script)({ location: { hash, search } }, document, { log: line => logged.push(line) });
+            expect(logged.join()).not.toContain('abc123');
+            return input.value;
+        };
+        expect(read('#secret=abc123', '')).toBe('abc123');
+        expect(read('', '?secret=abc123')).toBe('abc123');
+        expect(read('', '')).toBe('');
     });
 });
 

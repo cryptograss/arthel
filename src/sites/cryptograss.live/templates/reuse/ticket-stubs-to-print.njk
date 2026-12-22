@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ticket stubs: secret</title>
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
+<style>
+{{ stubStyles }}
+/* Letter, sideways. Each stub and the flap beside it are the same width and centered, so the backs land behind the
+   fronts when the paper is turned over on its short edge. */
+@page { size: letter landscape; margin: 0.25in; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 16px/1.5 "Liberation Sans", Arial, Helvetica, sans-serif; color: #212529; }
+p { margin: 0; }
+.how { max-width: 970px; margin: 1em auto; padding: 0 1em 1em; border: 3px solid #c00; }
+.sheet { width: 970px; height: 756px; margin: 0 auto; break-after: page; }
+.sheet:last-child { break-after: auto; }
+.strip { height: 252px; }
+.ticket-stub-container { display: flex; width: 970px; height: 252px; }
+.ticket-stub-container > div { position: relative; width: 485px; height: 252px; overflow: hidden; text-align: left; }
+.ticket-stub-container > [class^="col-"]:empty { display: none; }
+.ticket-stub-container img:first-child { display: block; width: 485px; height: 252px; }
+.ticket-stub-foldout { border: 0; padding: 40px 40px 12px; }
+.front .ticket-stub-foldout { border-left: 1px dashed #430000; }
+.back .ticket-stub-foldout { border-right: 1px dashed #430000; }
+.ticket-stub-container .rabbit-hash { font-size: .75em; }
+/* Inside the red line, clear of the stars. */
+.ticket-stub-container .qr-code-for-secret,
+.ticket-stub-container .qr-code-for-secret-uri { width: 142px !important; height: 142px !important; top: 46px; right: auto; }
+.ticket-stub-container .uri-text,
+.ticket-stub-container .rabbit-text { top: 194px; right: auto; width: 142px; text-align: center; font-size: .7em; color: #004746; }
+.ticket-stub-container .qr-code-for-secret-uri, .ticket-stub-container .uri-text { left: 87px; }
+.ticket-stub-container .qr-code-for-secret, .ticket-stub-container .rabbit-text { left: 247px; }
+.ticket-stub-container .venue { top: 140px; width: 105px; line-height: 1.3; }
+.ticket-stub-container .ticket-stub-datetime { left: auto; right: 52px; width: 100px; text-align: right; line-height: 1.3; }
+.ticket-stub-container .ticket-stub-number { left: auto; right: 52px; }
+.ticket-stub-foldout div > br { display: none; }
+.ticket-stub-foldout h3, .ticket-stub-foldout h4, .ticket-stub-foldout h5 { margin: 0 0 8px; }
+.back .ticket-stub-foldout h5 { margin: 8px 0 0; }
+.ticket-stub-container .ticket-stub-number-on-back { top: 5px; right: 60px; display: flex; gap: 1em; }
+@media print { .how { display: none; } }
+</style>
+</head>
+<body>
+<div class="how">
+<h1>These are secrets</h1>
+<p>Whoever sees a code can claim that stub. Print on heavy letter paper, both sides, <b>flipped on the short edge</b>, at 100%, with background graphics on. Print two pages first and check that the backs sit behind the fronts.</p>
+<p>Cut out each strip, fold the flap back over the two codes, and put a sticker on it. Scan a few, then delete this file, and clear it from the printer if it keeps jobs.</p>
+</div>
+{% for stubs in ticketStubs | batch(3) %}
+{% for side in ["front", "back"] %}
+<div class="sheet {{ side }}">
+{% for ticketStub in stubs %}<div class="strip">{% if side == "front" %}{% include 'partials/ticketstub-front.njk' %}{% else %}{% include 'partials/ticketstub-back.njk' %}{% endif %}</div>
+{% endfor %}</div>
+{% endfor %}
+{% endfor %}
+</body>
+</html>

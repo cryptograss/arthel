@@ -21,10 +21,12 @@
         </div>
 
         <div class="ticket-stub-number">
+            {% if ticketStub.rabbitHash %}
             <div class="rabbit-hash">
                 <p class="small">Rabbit hash:</p>
                 {{ ticketStub.rabbitHash }}
             </div>
+            {% endif %}
             {{ ticketStub.tokenId }} / {{ "{" }}{{ show.ticketStubRange }}{{ "}" }}
         </div>
     </div>
