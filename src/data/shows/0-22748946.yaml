@@ -5,6 +5,9 @@ locality: "Lancaster"
 region1: "New Hampshire"
 timezone: "America/New_York"
 poster: "posters/porcupine2025-poster.png"
+ticket_stubs: # printed: these numbers never change
+  first: 100
+  count: 40
 ensemble:
   "Justin Holmes": [ "guitar"]
   "Skyler Golden": [ "bass" ]

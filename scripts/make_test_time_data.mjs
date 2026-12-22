@@ -14,6 +14,8 @@
  *     conversations/services/eth_blocks.py, keeps the same rule), so those
  *     shows get midnight local time on the date the live site renders from
  *     the real fetched data -- day precision, not the hour.
+ *   - blocks still to come: projected from the latest block at AVERAGE_BLOCK_TIME,
+ *     as the build does (fetch_chain_data.js).
  *
  * Run it after adding a show, or after the chain fetch if you have the key:
  * the suite fails loudly ("No time data for show <id>") on a show the fixture
@@ -24,6 +26,7 @@ import path from 'path';
 import yaml from 'js-yaml';
 import { DateTime } from 'luxon';
 import { fileURLToPath } from 'url';
+import { AVERAGE_BLOCK_TIME } from '../src/build_logic/constants.js';
 
 const RPC_URL = process.env.ETH_RPC_URL || 'https://ethereum-rpc.publicnode.com';
 const LIVE_SHOW_URL = 'https://justinholmes.com/shows/';
@@ -33,20 +36,25 @@ const repoRoot = path.resolve(path.dirname(scriptPath), '..');
 const showsDir = path.resolve(repoRoot, 'src', 'data', 'shows');
 const fixturePath = path.resolve(repoRoot, '__tests__', 'fixtures', 'time_data.json');
 
-async function blockTimestamp(blockNumber) {
+async function getBlock(blockTag) {
     const response = await fetch(RPC_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             jsonrpc: '2.0', id: 1, method: 'eth_getBlockByNumber',
-            params: [`0x${blockNumber.toString(16)}`, false],
+            params: [blockTag, false],
         }),
     });
     const body = await response.json();
     if (body.error || !body.result) {
         return null; // e.g. publicnode prunes history below block 15500000
     }
-    return parseInt(body.result.timestamp, 16);
+    return { number: parseInt(body.result.number, 16), timestamp: parseInt(body.result.timestamp, 16) };
+}
+
+async function blockTimestamp(blockNumber) {
+    const block = await getBlock(`0x${blockNumber.toString(16)}`);
+    return block && block.timestamp;
 }
 
 /** The date the live site renders for the show, as "August 20, 2024". */
@@ -64,12 +72,22 @@ async function liveShowDate(showID) {
 }
 
 const showYAMLs = fs.readdirSync(showsDir).filter((f) => f.endsWith('.yaml'));
+const latestBlock = await getBlock('latest');
+if (latestBlock === null) {
+    throw new Error(`${RPC_URL} did not give its latest block`);
+}
 const times = {};
 const sources = {};
 for (const showYAML of showYAMLs) {
     const showID = showYAML.split('.')[0];
     const blockNumber = parseInt(showID.split('-')[1], 10);
     const show = yaml.load(fs.readFileSync(path.resolve(showsDir, showYAML), 'utf8'));
+
+    if (blockNumber > latestBlock.number) {
+        times[showID] = Math.round(latestBlock.timestamp + (blockNumber - latestBlock.number) * AVERAGE_BLOCK_TIME);
+        sources[showID] = `projected from block ${latestBlock.number}`;
+        continue;
+    }
 
     const timestamp = await blockTimestamp(blockNumber);
     if (timestamp !== null) {

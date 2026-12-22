@@ -3,6 +3,9 @@ venue: "The Bundy Museum"
 locality: "Binghamton"
 region1: "New York"
 timezone: "America/New_York"
+ticket_stubs: # printed: these numbers never change
+  first: 140
+  count: 20
 ensemble:
   "Justin Holmes": [ "guitar"]
   "Skyler Golden": [ "bass" ]

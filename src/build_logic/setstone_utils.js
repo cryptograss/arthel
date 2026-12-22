@@ -5,10 +5,9 @@ import {imageMapping} from "./asset_builder.js";
 import { nesPalette } from "./graphics/palettes.js";
 import { renderPage } from "./utils/rendering_utils.js";
 import { getProjectDirs } from "./locations.js";
-import { randomBytes } from 'crypto';
-import { JsonRpcVersionUnsupportedError, keccak256 } from 'viem';
 import {ticketStubClaimerABI} from "../abi/ticketStubClaimerABI.js";
 import { ticketStubClaimerContractAddress } from "./constants.js";
+import { checkTicketStubRuns, ticketStubRun, unclaimedTicketStubs } from "./ticket_stubs.js";
 
 /**
  *
@@ -19,121 +18,21 @@ import { ticketStubClaimerContractAddress } from "./constants.js";
  */
 export function generateSetStonePages(shows, outputDir) {
     const { cryptograssUrl } = getProjectDirs();
+    checkTicketStubRuns(shows);
     for (const [showId, show] of Object.entries(shows)) {
 
-        // Ticket stubs
+        // Ticket stubs: the run is in the show's own file, so it survives the show's id changing (ticket_stubs.js).
+        const stubRun = ticketStubRun(show);
+        show.ticketStubRange = stubRun ? `${stubRun.first}-${stubRun.last}` : '';
         if (!show.ticketStubs || show.ticketStubs.length === 0) {
-            // For testing purposes, create fake ticket stubs for some shows
-            // TODO: Remove this when real contract integration is complete
-            let fakeTicketStubCount = 0;
-            let startTokenId = 1;
-            
-            if (showId === '0_7-22575700') { // Burza #4 - ETHPrague 2025 First Show
-                fakeTicketStubCount = 50;
-                startTokenId = 0;
-            } else if (showId === '0_7-22590100') { // Bike Jesus - ETHPrague 2025 Second Show
-                fakeTicketStubCount = 50;
-                startTokenId = 50;
-            } else if (showId === '0-22748946') { // Porcupine 2025
-                fakeTicketStubCount = 40;
-                startTokenId = 100;
-            } else if (showId === '0-25254342') { // Bundy Museum, 5 June 2026 (was 0-25247741 until 70fb5e9 corrected its block)
-                fakeTicketStubCount = 20;
-                startTokenId = 140;
-            }
-            
-            if (fakeTicketStubCount > 0) {
-                console.log(`Creating ${fakeTicketStubCount} fake ticket stubs for show ${showId} (tokens ${startTokenId}-${startTokenId + fakeTicketStubCount - 1})`);
-                show.ticketStubs = [];
-                show.ticketStubCount = fakeTicketStubCount; // Update count for consistency
-                for (let i = 0; i < fakeTicketStubCount; i++) {
-                    show.ticketStubs.push({
-                        tokenId: startTokenId + i,
-                        claimed: false,
-                        owner: null,
-                        rabbitHash: '',
-                        rabbitHashFull: '',
-                        secret: `secret_for_token_${startTokenId + i}`
-                    });
-                }
-            } else {
-                // No ticket stubs for this show - that's fine, just skip ticket stub generation
-                // but continue to setstone generation below
-                show.ticketStubs = [];
-            }
+            show.ticketStubs = stubRun ? unclaimedTicketStubs(stubRun) : [];
+            show.ticketStubCount = show.ticketStubs.length;
         }
 
         // Only generate ticket stub pages if there are ticket stubs
         if (show.ticketStubs && show.ticketStubs.length > 0) {
-        // Page to print all ticket stubs
-        // TODO: We need to use a secret here, and hash it.
-        // The hash can... live in the codebase and also onchain?
-        let printableTicketStubFrontsPath = `/artifacts/all-ticket-stub-fronts-for-show-printable/${showId}.html`;
-        let printableTicketStubBacksPath = `/artifacts/all-ticket-stub-backs-for-show-printable/${showId}.html`;
-
-        //////////////////////////
-        // TODO: We're about to print the paper ticket stubs, so obviously we have the rabbit at this time.  But where do we want to actually get it?  #273
-
-
-        for (let i = 0; i < show.ticketStubCount; i++) {
-            // Generate a random fake rabbit for each ticket stub.
-            let fakeRabbit = randomBytes(32).toString('hex');
-            let fakeRabbitHash = keccak256(fakeRabbit);
-            let fakeRabbitHashTruncated = fakeRabbitHash.slice(0, 12);
-            show.ticketStubs[i].rabbitHash = fakeRabbitHashTruncated;
-            show.ticketStubs[i].rabbitHashFull = fakeRabbitHash;
-            // SECRET HERE!  HAZMAT!  DO NOT LOG!
-            show.ticketStubs[i].secret = fakeRabbit;
-        }
-
-        //////////////////////////
-        // Make a JSON object with the secrets and hashes for each ticket stub
-        // TODO: This is a little weird, but it's a good way to get the data to the blockchain.
-
-        const ticketStubDataPath = `/artifacts/ticket-stub-data/${showId}.html`;
-        const secrets_and_hashes = show.ticketStubs.map(ticketStub => ({
-            tokenId: ticketStub.tokenId,
-            secret: ticketStub.secret,
-            rabbitHash: ticketStub.rabbitHashFull,
-        }));
-        const only_hashes = show.ticketStubs.map(ticketStub => ({
-            tokenId: ticketStub.tokenId,
-            rabbitHash: ticketStub.rabbitHashFull,
-        }));
-        const json_string_of_only_hashes = JSON.stringify(only_hashes);
-        const json_string_of_secrets_and_hashes = JSON.stringify(secrets_and_hashes);
-        renderPage({
-            template_path: 'reuse/ticket-stub-data.njk',
-            output_path: ticketStubDataPath,
-            context: {
-                json_string_of_secrets_and_hashes: json_string_of_secrets_and_hashes,
-                only_hashes: json_string_of_only_hashes,
-            },
-            site: "cryptograss.live"
-        });
-
-
-        //////////////////////////
-
-        renderPage({
-            template_path: 'reuse/all-ticket-stubs-for-show-printable.njk',
-            output_path: printableTicketStubFrontsPath,
-            context: {
-                show: show,
-                side: "front",
-            },
-            site: "cryptograss.live"
-        });
-
-        renderPage({
-            template_path: 'reuse/all-ticket-stubs-for-show-printable.njk',
-            output_path: printableTicketStubBacksPath,
-            context: {
-                show: show,
-                side: "back",
-            },
-            site: "cryptograss.live"
-        });
+        // No secrets here: everything this build writes is published. The paper stubs are printed
+        // with their secrets by print_ticket_stubs.js, on somebody's own computer.
 
         // Individual ticket stub pages
         show.ticketStubs.forEach((ticketStub, _counter) => {

@@ -13,16 +13,16 @@
     <div class="col-6 ticket-stub-back" id="ticket-stub-back-{{ ticketStub.tokenId }}">
         <img src="{{ get_image("ticket-stub-gridremoved-no-diamond.png") }}"/>
 
-        <canvas class="qr-code-for-secret" data-qr-token="{{ ticketStub.tokenId }}" data-qr-secret="{{ ticketStub.secret }}"></canvas>
+        <img class="qr-code-for-secret" src="{{ ticketStub.secretQr }}" alt=""/>
         <div class="rabbit-text">rabbit secret plaintext</div>
 
-        <canvas class="qr-code-for-secret-uri" data-uri-qr-token="{{ ticketStub.tokenId }}" data-uri-qr-secret="{{ ticketStub.secret }}"></canvas>
+        <img class="qr-code-for-secret-uri" src="{{ ticketStub.claimQr }}" alt=""/>
         <div class="uri-text">URI including rabbit secret</div>
         <div class="ticket-stub-number-on-back">
             <div class="rabbit-hash">
                 {{ ticketStub.rabbitHash }}
             </div>
-            {{ ticketStub.tokenId }} / {50-99}
+            <span>{{ ticketStub.tokenId }} / {{ "{" }}{{ show.ticketStubRange }}{{ "}" }}</span>
         </div>
     </div>
 </div>

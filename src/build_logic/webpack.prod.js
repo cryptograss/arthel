@@ -35,6 +35,9 @@ export async function generateProductionConfig() {
     return merge(common['default'], {
         mode: 'production',
         devtool: false,
+        // Jenkins keeps output/ from one build to the next, and everything in output/dist is published. Without
+        // this, a page we stop making stays on the site for good, as it was in the last build that made it.
+        output: { clean: true },
         optimization: {
             minimize: true,
             minimizer: [new TerserPlugin({

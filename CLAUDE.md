@@ -642,10 +642,12 @@ The core issue: Webamp creates an invisible #webamp container spanning the full 
 
 ### Ticket Stub System (Now in Main)
 - **Templates**: Complete front/back ticket stub templates with QR codes
-- **QR Codes**: Generate both plaintext secrets and claim URLs (`/blox-office/ticketstubs/claim/{tokenId}?secret={secret}`)
+- **Which stubs a show has**: `ticket_stubs` (first, count) in its file in `src/data/shows`; printed numbers never change
+- **Printing**: `npm run print-ticket-stubs -- --show <show id> --out <new folder>`, run by a person on their own computer. The build makes no secrets, because everything it writes is published
+- **QR Codes**: the plaintext secret, and the claim URL (`/blox-office/ticketstubs/claim/{tokenId}#secret={secret}`; stubs printed before Dee's have `?secret=`)
 - **Smart Contract**: ERC721 with secret-based claiming, anti-replay protection, show-based organization
-- **Test Suite**: 22 comprehensive tests covering all claiming scenarios and edge cases
-- **Secret Generation**: Crypto.randomBytes() + keccak256 hashing system
+- **Test Suite**: 22 tests of a JavaScript imitation of the contract, not of the contract
+- **Secret Generation**: `randomBytes(32)` in `print_ticket_stubs.js`; `claimAddress` in `ticket_stubs.js` is the address a secret claims with
 - **Integration**: Works with existing chain_reading.js and setstone infrastructure
 
 ### Code Style Guidelines

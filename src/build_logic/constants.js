@@ -5,4 +5,6 @@ export const revealerContractAddress = '0xa812137EFf2B368d0B2880A39B609fB60c4268
 export const ticketStubClaimerContractAddress = "0x1234567890123456789012345678901234567890"; // TODO: Deploy and update with actual address
 
 // Ethereum block timing
-export const AVERAGE_BLOCK_TIME = 12.12; // seconds per block (post-merge era)
+// Seconds per block, measured: 12.039 over the last 430,000 blocks and 12.044 over the last 1,433,000, at block
+// 26,687,614. It dates shows still to come, so a hundredth too many is an hour's error 300,000 blocks out.
+export const AVERAGE_BLOCK_TIME = 12.04;

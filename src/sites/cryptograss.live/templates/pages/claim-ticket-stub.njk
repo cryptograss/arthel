@@ -183,15 +183,15 @@
     
     // Simple secret population function
     function populateSecretFromUrl() {
-        const urlParams = new URLSearchParams(window.location.search);
-        const secretParam = urlParams.get('secret');
-        console.log('Looking for secret in URL:', secretParam);
+        // Stubs printed from Dee's on carry the secret after a #, which a browser never sends to
+        // the server. The ones before carry it after a ?.
+        const secretParam = new URLSearchParams(window.location.hash.slice(1)).get('secret')
+            ?? new URLSearchParams(window.location.search).get('secret');
         
         if (secretParam) {
             const secretInput = document.getElementById('secretInput');
             if (secretInput) {
                 secretInput.value = secretParam;
-                console.log('Secret populated:', secretParam.substring(0, 8) + '...');
                 
                 const secretFromUrl = document.getElementById('secretFromUrl');
                 if (secretFromUrl) {
@@ -230,33 +230,6 @@
             [mainnet.id]: http('https://cloudflare-eth.com'),
         },
     });
-
-    // Check for secret in URL parameters
-    function checkUrlParams() {
-        console.log('checkUrlParams called, current URL:', window.location.href);
-        const urlParams = new URLSearchParams(window.location.search);
-        const secretParam = urlParams.get('secret');
-        console.log('Secret parameter from URL:', secretParam);
-        
-        if (secretParam) {
-            const secretInput = document.getElementById('secretInput');
-            const secretFromUrl = document.getElementById('secretFromUrl');
-            
-            console.log('Found secret input element:', !!secretInput);
-            console.log('Found secretFromUrl element:', !!secretFromUrl);
-            
-            if (secretInput && secretFromUrl) {
-                secretInput.value = secretParam;
-                secretFromUrl.style.display = 'block';
-                secretFromUrl.textContent = `Secret detected from URL: ${secretParam.substring(0, 8)}...`;
-                console.log('Secret populated successfully:', secretParam.substring(0, 8) + '...');
-            } else {
-                console.log('Missing DOM elements for secret population');
-            }
-        } else {
-            console.log('No secret parameter found in URL');
-        }
-    }
 
     // ENS resolution for address field
     async function resolveENS(ensName) {
@@ -370,19 +343,6 @@
             submitBtn.disabled = false;
         }
     });
-
-    // Initialize page when DOM is ready
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function() {
-            checkUrlParams();
-            // Try again after a short delay in case elements aren't ready
-            setTimeout(checkUrlParams, 100);
-        });
-    } else {
-        checkUrlParams();
-        // Try again after a short delay in case elements aren't ready
-        setTimeout(checkUrlParams, 100);
-    }
 </script>
 
 <style>

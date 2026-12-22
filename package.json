@@ -20,7 +20,8 @@
     "fetch-chain-data": "node src/build_logic/fetch_chain_data.js",
     "fetch:pinata": "node src/build_logic/fetch_pinata_pins.js",
     "blockheight": "node src/build_logic/get_current_blockheight.js",
-    "build-oracle": "node src/build_logic/build_oracle_data.js"
+    "build-oracle": "node src/build_logic/build_oracle_data.js",
+    "print-ticket-stubs": "node src/build_logic/print_ticket_stubs.js"
   },
   "type": "module",
   "keywords": [],

@@ -1,0 +1,9 @@
+# The block is a projection for 8:00 PM Central. After the show, rename this file to the block it began at.
+title: "Justin Holmes at Dee's Lounge"
+venue: "Dee's Country Cocktail Lounge"
+locality: "Madison"
+region1: "Tennessee"
+timezone: "America/Chicago"
+ticket_stubs: # once printed, these numbers never change
+  first: 160
+  count: 40
