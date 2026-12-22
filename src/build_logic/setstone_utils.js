@@ -9,6 +9,7 @@ import { randomBytes } from 'crypto';
 import { JsonRpcVersionUnsupportedError, keccak256 } from 'viem';
 import {ticketStubClaimerABI} from "../abi/ticketStubClaimerABI.js";
 import { ticketStubClaimerContractAddress } from "./constants.js";
+import { checkTicketStubRuns, ticketStubRun, unclaimedTicketStubs } from "./ticket_stubs.js";
 
 /**
  *
@@ -19,48 +20,15 @@ import { ticketStubClaimerContractAddress } from "./constants.js";
  */
 export function generateSetStonePages(shows, outputDir) {
     const { cryptograssUrl } = getProjectDirs();
+    checkTicketStubRuns(shows);
     for (const [showId, show] of Object.entries(shows)) {
 
-        // Ticket stubs
+        // Ticket stubs: the run is in the show's own file, so it survives the show's id changing (ticket_stubs.js).
+        const stubRun = ticketStubRun(show);
+        show.ticketStubRange = stubRun ? `${stubRun.first}-${stubRun.last}` : '';
         if (!show.ticketStubs || show.ticketStubs.length === 0) {
-            // For testing purposes, create fake ticket stubs for some shows
-            // TODO: Remove this when real contract integration is complete
-            let fakeTicketStubCount = 0;
-            let startTokenId = 1;
-            
-            if (showId === '0_7-22575700') { // Burza #4 - ETHPrague 2025 First Show
-                fakeTicketStubCount = 50;
-                startTokenId = 0;
-            } else if (showId === '0_7-22590100') { // Bike Jesus - ETHPrague 2025 Second Show
-                fakeTicketStubCount = 50;
-                startTokenId = 50;
-            } else if (showId === '0-22748946') { // Porcupine 2025
-                fakeTicketStubCount = 40;
-                startTokenId = 100;
-            } else if (showId === '0-25254342') { // Bundy Museum, 5 June 2026 (was 0-25247741 until 70fb5e9 corrected its block)
-                fakeTicketStubCount = 20;
-                startTokenId = 140;
-            }
-            
-            if (fakeTicketStubCount > 0) {
-                console.log(`Creating ${fakeTicketStubCount} fake ticket stubs for show ${showId} (tokens ${startTokenId}-${startTokenId + fakeTicketStubCount - 1})`);
-                show.ticketStubs = [];
-                show.ticketStubCount = fakeTicketStubCount; // Update count for consistency
-                for (let i = 0; i < fakeTicketStubCount; i++) {
-                    show.ticketStubs.push({
-                        tokenId: startTokenId + i,
-                        claimed: false,
-                        owner: null,
-                        rabbitHash: '',
-                        rabbitHashFull: '',
-                        secret: `secret_for_token_${startTokenId + i}`
-                    });
-                }
-            } else {
-                // No ticket stubs for this show - that's fine, just skip ticket stub generation
-                // but continue to setstone generation below
-                show.ticketStubs = [];
-            }
+            show.ticketStubs = stubRun ? unclaimedTicketStubs(stubRun) : [];
+            show.ticketStubCount = show.ticketStubs.length;
         }
 
         // Only generate ticket stub pages if there are ticket stubs

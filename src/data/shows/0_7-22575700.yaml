@@ -3,6 +3,9 @@ venue: "Burza #4"
 locality: "Prague"
 region1: "Czech Republic"
 timezone: "Europe/Prague"
+ticket_stubs: # printed: these numbers never change
+  first: 0
+  count: 50
 ensemble:
   "Justin Holmes": [ "guitar"]
   "Skyler Golden": [ "bass" ]
