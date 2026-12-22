@@ -16,6 +16,9 @@ import { privateKeyToAccount } from 'viem/accounts';
  * run lives in the file, so it goes along. (It used to be looked up by show id in
  * setstone_utils.js, and every Bundy stub's QR code was a 404 from the day that
  * show's block was corrected.)
+ *
+ * A run printed under another band name than today's says so with "band:", so its
+ * picture on the site still matches the paper.
  */
 
 /** The show's run of stubs, as { first, last, count }, or null if it has none. */

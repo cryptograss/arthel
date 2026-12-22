@@ -96,6 +96,20 @@ describe('Claim pages, drawn by the real generator', () => {
         }
     });
 
+    test("the band's name is today's, except on a stub already printed under the old one", () => {
+        const nameOn = venue => {
+            const [showId, show] = Object.entries(shows).find(([, s]) => s.venue === venue && s.ticket_stubs);
+            fs.rmSync(claimDir, { recursive: true, force: true });
+            generate({ [showId]: { ...show, sets: {}, blockheight: 1, local_date: 'D' } });
+            const page = fs.readFileSync(path.join(claimDir, `${show.ticket_stubs.first}.html`), 'utf8');
+            return page.match(/class="band-names">\s*(.*?)\s*<\/div>/)[1].replace('&#39;', "'");
+        };
+        for (const venue of Object.keys(PRINTED)) {
+            expect(nameOn(venue)).toBe('Justin Holmes and The Immutable String Band');
+        }
+        expect(nameOn("Dee's Country Cocktail Lounge")).toBe("Justin Holmes' Immutable String Band");
+    });
+
     test('the public build makes no secret and publishes none', async () => {
         const { getProjectDirs } = await import('../src/build_logic/locations.js');
         const site = path.join(getProjectDirs().outputPrimaryRootDir, 'cryptograss.live');

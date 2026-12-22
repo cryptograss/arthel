@@ -3,9 +3,10 @@ venue: "The Bundy Museum"
 locality: "Binghamton"
 region1: "New York"
 timezone: "America/New_York"
-ticket_stubs: # printed: these numbers never change
+ticket_stubs: # printed: none of this changes
   first: 140
   count: 20
+  band: "Justin Holmes and The Immutable String Band"
 ensemble:
   "Justin Holmes": [ "guitar"]
   "Skyler Golden": [ "bass" ]
