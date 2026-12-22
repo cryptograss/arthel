@@ -107,7 +107,7 @@ describe('Claim pages, drawn by the real generator', () => {
         for (const venue of Object.keys(PRINTED)) {
             expect(nameOn(venue)).toBe('Justin Holmes and The Immutable String Band');
         }
-        expect(nameOn("Dee's Country Cocktail Lounge")).toBe("Justin Holmes' Immutable String Band");
+        expect(nameOn("Dee's Country Cocktail Lounge")).toBe("Justin Holmes' immutable strings");
     });
 
     test('the public build makes no secret and publishes none', async () => {
@@ -146,6 +146,6 @@ test("Dee's is dated 1 February 2027 where it is played, from block 26,687,614",
     const projected = 1797962651 + (Number(showId.split('-')[1]) - 26687614) * AVERAGE_BLOCK_TIME;
     const local = DateTime.fromSeconds(projected, { zone: show.timezone });
     expect(local.toFormat('d LLLL yyyy')).toBe('1 February 2027');
-    expect(local.hour).toBeGreaterThanOrEqual(19);
-    expect(local.hour).toBeLessThanOrEqual(21);
+    expect(local.hour).toBeGreaterThanOrEqual(17);
+    expect(local.hour).toBeLessThanOrEqual(19);
 });
