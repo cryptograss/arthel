@@ -5,8 +5,7 @@ import {imageMapping} from "./asset_builder.js";
 import { nesPalette } from "./graphics/palettes.js";
 import { renderPage } from "./utils/rendering_utils.js";
 import { getProjectDirs } from "./locations.js";
-import {ticketStubClaimerABI} from "../abi/ticketStubClaimerABI.js";
-import { ticketStubClaimerContractAddress } from "./constants.js";
+import { ethereumRpcs, ticketStubsContractAddress, ticketStubsPayer } from "./constants.js";
 import { checkTicketStubRuns, ticketStubRun, unclaimedTicketStubs } from "./ticket_stubs.js";
 
 /**
@@ -16,7 +15,7 @@ import { checkTicketStubRuns, ticketStubRun, unclaimedTicketStubs } from "./tick
  * @param {Object} showsWithChainData - Object containing show data with chain information.
  * @param {string} outputDir - Directory to save the generated JSON files.
  */
-export function generateSetStonePages(shows, outputDir) {
+export function generateSetStonePages(shows, outputDir, ticketStubsContract = ticketStubsContractAddress) {
     const { cryptograssUrl } = getProjectDirs();
     checkTicketStubRuns(shows);
     for (const [showId, show] of Object.entries(shows)) {
@@ -52,10 +51,11 @@ export function generateSetStonePages(shows, outputDir) {
             let claimOutputPath = `/blox-office/ticketstubs/claim/${ticketStub.tokenId}.html`;
             let claimContext = {
                 tokenId: ticketStub.tokenId,
-                contractAddress: ticketStubClaimerContractAddress,
-                contractABI: JSON.stringify(ticketStubClaimerABI),
                 show: show,
                 ticketStub: ticketStub,
+                ticketStubsContract,
+                ticketStubsPayer,
+                ethereumRpcs,
             };
             renderPage({
                 template_path: 'pages/claim-ticket-stub.njk',

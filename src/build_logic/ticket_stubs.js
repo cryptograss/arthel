@@ -1,4 +1,4 @@
-import { keccak256, toBytes } from 'viem';
+import { encodeAbiParameters, keccak256, parseAbi, toBytes } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 
 /**
@@ -59,10 +59,30 @@ export function unclaimedTicketStubs(run) {
 }
 
 /**
- * The address a stub is claimed with. Its secret makes a key, in the fan's browser, and the key signs where the
- * token goes: the secret itself is never sent to the chain, where somebody watching could copy it and claim first.
- * It works the same for the stubs already sold. Never change it: the paper can't change with it.
+ * A stub's secret makes a key, in the fan's browser, and the key signs where the token goes: the secret itself is
+ * never sent to the chain, where somebody watching could copy it and claim first. It works the same for the stubs
+ * already sold. Never change it: the paper can't change with it.
  */
-export function claimAddress(secret) {
-    return privateKeyToAccount(keccak256(toBytes('cryptograss ticket stub 1:' + secret))).address;
+function stubKey(secret) {
+    return privateKeyToAccount(keccak256(toBytes('cryptograss ticket stub 1:' + secret)));
 }
+
+/** The address a stub is registered and claimed with. */
+export function claimAddress(secret) {
+    return stubKey(secret).address;
+}
+
+/** What TicketStubs.claim checks: this contract, this chain, this stub, this wallet. Anybody can send it in. */
+export function signClaim(secret, { contract, chainId, stub, to }) {
+    const said = keccak256(encodeAbiParameters(
+        [{ type: 'address' }, { type: 'uint256' }, { type: 'uint256' }, { type: 'address' }],
+        [contract, BigInt(chainId), BigInt(stub), to]));
+    return stubKey(secret).signMessage({ message: { raw: said } });
+}
+
+/** The parts of the contract (blox-office, contracts/TicketStubs.sol) that the claim page reads. */
+export const ticketStubsABI = parseAbi([
+    'function codeOf(uint256 stub) view returns (address)',
+    'function isClaimed(uint256 stub) view returns (bool)',
+    'function ownerOf(uint256 stub) view returns (address)',
+]);

@@ -1,408 +1,144 @@
 {% extends "../base.njk" %}
+{% set page_title = "Ticket stub #" ~ tokenId %}
 
-{% block title %}Claim Ticket Stub #{{ tokenId }}{% endblock %}
-
+{#
+    What a stub's QR code opens, so for most fans this is the first page of ours they ever see, on a phone, in a bar.
+    While constants.js has no ticketStubsContractAddress, this says claiming isn't open and offers no button. Once it
+    has one, js/claim_ticket_stub.js shows one step of the "stub-claim" plot at a time, with the code readCode() found.
+#}
 {% block main %}
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <h1 class="pixel-font mb-4">Claim Ticket Stub #{{ tokenId }}</h1>
-            
-            <!-- Ticket Stub and Show Info -->
-            {% if show and ticketStub %}
-            <div class="row mb-4 align-items-center">
-                <div class="col-md-7">
-                    <div class="ticket-stub-container responsive-ticket-stub">
-                        {% set hideFoldout = true %}
-                        {% include 'partials/ticketstub-front.njk' %}
-                    </div>
-                </div>
-                <div class="col-md-5">
-                    <div class="show-info bg-white p-3 rounded shadow-sm">
-                        <h2 class="pixel-font text-primary mb-2">{{ show.title }}</h2>
-                        <div class="show-details">
-                            <p class="mb-1 fs-5"><strong>{{ show.local_date }}</strong></p>
-                            <p class="mb-2">{{ show.venue }}{% if show.locality %} • {{ show.locality }}, {{ show.region1 }}{% endif %}</p>
-                            <p class="mb-0 text-muted">Block Height: {{ show.blockheight.toLocaleString() }}</p>
-                            {% if show.poster %}
-                                <div class="mt-3">
-                                    <img src="{{ get_image(show.poster, 'thumbnail') }}" 
-                                         alt="Show poster" 
-                                         class="img-fluid rounded shadow-sm"
-                                         style="max-height: 120px; object-fit: contain;">
-                                </div>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-            
-            {% if error %}
-                <div class="alert alert-danger" role="alert">
-                    <h4 class="alert-heading">Error!</h4>
-                    <p>{{ error }}</p>
-                </div>
-            {% endif %}
+<article class="stub-page">
+    <h1>You've got stub #{{ tokenId }}</h1>
+    <p class="stub-show"><b>{{ show.title }}</b><br>
+        {{ show.local_date }}<br>
+        {{ show.venue }}{% if show.locality %}, {{ show.locality }}, {{ show.region1 }}{% endif %}</p>
 
-            {% if success %}
-                <div class="alert alert-success" role="alert">
-                    <h4 class="alert-heading">Success!</h4>
-                    <p>Your ticket stub has been claimed successfully!</p>
-                    <p>Transaction hash: <code>{{ transactionHash }}</code></p>
-                    <p>You can view your NFT on <a href="https://arbiscan.io/token/{{ contractAddress }}?a={{ tokenId }}" target="_blank">Arbiscan</a></p>
-                </div>
-            {% endif %}
-
-            {% if not success and not error %}
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title">Ready to Claim</h5>
-                        <p class="card-text">
-                            You're about to claim ticket stub #{{ tokenId }} using the secret from your physical ticket.
-                        </p>
-                        
-                        {% if secret %}
-                            <p class="text-muted">
-                                <small>Secret detected from URL: {{ secret | truncate(8) }}...</small>
-                            </p>
-                        {% endif %}
-
-                        <form id="claimForm">
-                            <div class="mb-3">
-                                <label for="walletAddress" class="form-label">Your Wallet Address or ENS Name</label>
-                                <input type="text" class="form-control" id="walletAddress" placeholder="0x... or yourname.eth" required>
-                                <div class="form-text">The address where you want to receive your ticket stub NFT. ENS names are supported.</div>
-                                <div id="ensResolution" class="text-muted small mt-1" style="display: none;"></div>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <label for="secretInput" class="form-label">Secret from Ticket</label>
-                                <input type="text" class="form-control" id="secretInput" placeholder="Enter the secret from your physical ticket" required>
-                                <div class="form-text">This should be the text or QR code content from your ticket stub</div>
-                                <div id="secretFromUrl" class="text-success small mt-1" style="display: none;"></div>
-                            </div>
-
-                            <button type="submit" class="btn btn-primary">
-                                Connect Wallet & Claim Ticket Stub
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-                <div class="mt-4 bg-white p-3 rounded shadow-sm">
-                    <h5>What happens when I claim?</h5>
-                    <ul>
-                        <li>We'll verify your secret against the ticket stub contract</li>
-                        <li>If valid, the NFT will be minted to your wallet address</li>
-                        <li>You'll own the digital representation of your physical ticket</li>
-                        <li>The secret can only be used once</li>
-                    </ul>
-                </div>
-
-                {% if show.ticketStubs and show.ticketStubs.length > 0 %}
-                <div class="mt-5">
-                    <div class="row">
-                        <div class="col-3"></div>
-                        <div id="donationModal" class="col-md-6 semi-transparent-bg p-4 rounded shadow">
-                            <span class="pixel-font" style="color: white;">
-                                <h2>🎵 Also Available: Strike Set Stone for This Show</h2>
-                            </span>
-                            <p class="text-white">Commemorate your experience with a unique set stone NFT. Select three colors from the original NES palette.</p>
-                            
-                            <div id="setStoneColorPicker" style="width: 100%; align-items: left; color: white;">
-                                <select id="colorDropdown1" class="form-select pixel-font"></select>
-                                <select id="colorDropdown2" class="form-select pixel-font"></select>
-                                <select id="colorDropdown3" class="form-select pixel-font"></select>
-                                <button id="randomizeColors" class="btn btn-primary mt-2 pixel-font"
-                                    onclick="randomizeColors()">
-                                Randomize
-                            </button>
-                            </div>
-
-                            <div id="stoneRenderArea"></div>
-
-                            <div id="crystalizationMessage">
-                                <h4 class="pixel-font" style="color: white;">Crystalization message:</h4>
-                                <input id="crystalizationMessageText" type="text" class="form-control"
-                                   placeholder="Enter personal message">
-                            </div>
-
-                            <select id="setPicker" class="form-select pixel-font mt-2">
-                                {% for set_number, set in show.sets %}
-                                    <option value="{{set_number}}">Set #{{loop.index}}</option>
-                                {% endfor %}
-                            </select>
-
-                            <h4 data-tippy-content="Select a song from the setlist to make it your favorite song for this set stone."
-                            class="pixel-font mt-2" style="color: white;">Song of Note:</h4>
-                            <select id="favoriteSongPicker" class="form-select pixel-font mt-2"></select>
-
-                            <h4 class="pixel-font text-white">
-                                <span>Minimum price:</span>
-                                <span id="stonePrice"></span>
-                            </h4>
-                            <div class="input-group mt-2" style="width: 100%">
-                                <input id="amount" class="form-control">
-                                <span class="input-group-text">ETH</span>
-                            </div>
-
-                            <h3 class="pixel-font text-white">Rabbit</h3>
-                            <p class="text-white">You need a secret "rabbit", distributed at the show, to buy a set stone. Each rabbit is valid to purchase one stone.</p>
-                            <input id="rabbit" type="text" class="form-control"/>
-                            <button id="verifyRabbit" class="btn btn-primary mt-2">Verify</button>
-
-                            <div id="rabbitHashIconContainer" style="display: flex; flex-direction: row; align-items: center;">
-                                <div id="rabbitHashIcon"></div>
-                                <span id="rabbithash"></span>
-                            </div>
-
-                            <p id="verifyResult" class="text-light"></p>
-                            <p id="invalidRabbitErrorMessage" style="display: none; color: red;">Invalid secret rabbit</p>
-
-                            <div class="mt-5" style="display: flex; justify-content: space-between; width: 100%">
-                                <button id="mintStone" class="btn btn-primary pixel-font"
-                                        style="padding: 10px; background-color: hsl(345, 100%, 51%); border-color: hsl(345, 100%, 51%);"
-                                        onclick="mintStone()">Strike SetStone
-                                </button>
-                                <w3m-button></w3m-button>
-                            </div>
-
-                        </div>
-                        <div class="col-3"></div>
-                    </div>
-                </div>
-                {% endif %}
-            {% endif %}
-        </div>
+    <div class="stub-picture">
+        {% set hideFoldout = true %}
+        {% include 'partials/ticketstub-front.njk' %}
     </div>
-</div>
+
+    {% if ticketStubsContract %}
+    <section class="stub-claim" id="stub-claim" data-stub="{{ tokenId }}" data-contract="{{ ticketStubsContract }}" data-payer="{{ ticketStubsPayer }}" data-rpcs="{{ ethereumRpcs | join(' ') }}" aria-live="polite">
+        <div data-step="looking"><h2>Looking up your stub…</h2></div>
+        <div data-step="scan" hidden>
+            <h2>Scan your stub to claim it</h2>
+            <p>Nobody has claimed stub #{{ tokenId }} yet. If you have the paper, lift the flap and scan the code marked "URI".</p>
+        </div>
+        <div data-step="wrong-code" hidden>
+            <h2>That code isn't for stub #{{ tokenId }}</h2>
+            <p>Scan the code marked "URI" under the flap again. If it still says this, hang on to the paper and tell us.</p>
+        </div>
+        <div data-step="unregistered" hidden>
+            <h2>This stub can't be claimed yet</h2>
+            <p>We haven't registered stub #{{ tokenId }}. Hang on to the paper, and scan it again later.</p>
+        </div>
+        <div data-step="no-signal" hidden>
+            <h2>We couldn't look up your stub</h2>
+            <p>Your stub is safe. Check your signal and try again.</p>
+            <p><button type="button">Try again</button></p>
+        </div>
+        <form data-step="where" hidden>
+            <h2>Where should it go?</h2>
+            <p><label for="stub-to">Your wallet's address, or its name, like yours.eth</label>
+                <input id="stub-to" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="0x…"></p>
+            <p class="stub-complaint" hidden></p>
+            <p><button type="submit">Next</button> <button type="button" class="stub-use-mine" hidden>Use the wallet on this phone</button></p>
+            <p>It's free: we pay the network fee. No wallet yet? Hang on to the paper. It works whenever you're ready.</p>
+        </form>
+        <div data-step="confirm" hidden>
+            <h2>Send stub #{{ tokenId }} here?</h2>
+            <p class="stub-address"><b data-blank="name"></b> <span data-blank="address"></span></p>
+            <p>A stub can only be claimed once, and we can't move it afterward. Check that this is your wallet.</p>
+            <p class="stub-complaint" hidden></p>
+            <p><button type="button" class="stub-yes">Yes, claim it</button> <button type="button" class="stub-back">Go back</button></p>
+        </div>
+        <div data-step="sent" hidden>
+            <h2>It's on its way</h2>
+            <p>This usually takes under a minute. You can close this page, and scan your stub again to check on it. <a target="_blank" rel="noopener">Watch it on Etherscan</a></p>
+        </div>
+        <div data-step="stuck" hidden>
+            <h2>Scan your stub again</h2>
+            <p>This is taking too long, probably because Ethereum got busy. Your stub is safe. Scan it again and claim it the same way, and we'll give it a push.</p>
+        </div>
+        <div data-step="claimed" hidden>
+            <h2>Stub #{{ tokenId }} is claimed</h2>
+            <p class="stub-address">It belongs to <a target="_blank" rel="noopener" data-blank="owner"></a></p>
+        </div>
+        <p id="code-read" hidden>We read the code on your stub. <span id="code-stayed">It never left your phone, and we took</span><span id="code-taken" hidden>We took</span> it out of this page's address, so you can share the link.</p>
+    </section>
+    <noscript><p>Claiming needs JavaScript turned on.</p></noscript>
+
+    <div class="stub-until">
+    <h2>Until you claim it</h2>
+    <p><b>Treat it like cash.</b> Whoever has the code under the flap can claim this stub, and we can't replace it. Don't post a picture of it.</p>
+    <p><b>Never put the code on the blockchain yourself,</b> even if your paper says you can. Anybody watching could copy it and claim your stub first. This page does it without showing the code to anyone.</p>
+    </div>
+    {% else %}
+    <section class="stub-claim" id="stub-claim">
+        <h2>Claiming isn't open yet</h2>
+        <p>Hang on to the paper. When claiming opens, scan it again and claim stub #{{ tokenId }} here.</p>
+        <p id="code-read" hidden>We read the code on your stub. <span id="code-stayed">It never left your phone, and we took</span><span id="code-taken" hidden>We took</span> it out of this page's address, so you can share the link.</p>
+    </section>
+
+    <h2>Until then</h2>
+    <p><b>Treat it like cash.</b> Whoever has the code under the flap can claim this stub, and we can't replace it. Don't post a picture of it.</p>
+    <p><b>Never put the code on the blockchain yourself,</b> even if your paper says you can. Anybody watching could copy it and claim your stub first. When claiming opens, this page will do it without showing the code to anyone.</p>
+    {% endif %}
+
+    <h2>What you're claiming</h2>
+    <p>A token on a blockchain that matches your paper stub. {% if show.ticketStubCount > 1 %}This show has {{ show.ticketStubCount }} stubs, and there's only one #{{ tokenId }}.{% else %}There's only one #{{ tokenId }}.{% endif %} The paper is yours to keep either way.</p>
+    {% if not ticketStubsContract %}<p>You'll need a crypto wallet to claim it, but you don't need one now.</p>{% endif %}
+
+    <p><a href="https://justinholmes.com">Hear the music at justinholmes.com</a></p>
+</article>
 
 <script>
-    console.log("Script is loading...");
-    
-    // Simple secret population function
-    function populateSecretFromUrl() {
-        // Stubs printed from Dee's on carry the secret after a #, which a browser never sends to
-        // the server. The ones before carry it after a ?.
-        const secretParam = new URLSearchParams(window.location.hash.slice(1)).get('secret')
-            ?? new URLSearchParams(window.location.search).get('secret');
-        
-        if (secretParam) {
-            const secretInput = document.getElementById('secretInput');
-            if (secretInput) {
-                secretInput.value = secretParam;
-                
-                const secretFromUrl = document.getElementById('secretFromUrl');
-                if (secretFromUrl) {
-                    secretFromUrl.style.display = 'block';
-                    secretFromUrl.textContent = `Secret detected from URL: ${secretParam.substring(0, 8)}...`;
-                }
-            }
-        }
-    }
-    
-    // Run when page loads
-    document.addEventListener('DOMContentLoaded', populateSecretFromUrl);
-    
-    // Also try immediately in case DOM is already ready
-    if (document.readyState !== 'loading') {
-        populateSecretFromUrl();
-    }
-</script>
-
-<!-- Placeholder for future blockchain functionality -->
-<script type="module">
-    import { createConfig, http, writeContract, waitForTransactionReceipt, getEnsAddress } from '@wagmi/core';
-    import { arbitrum, mainnet } from '@wagmi/core/chains';
-    import { keccak256, toBytes, isAddress } from 'viem';
-
-    // Contract configuration
-    const TICKET_STUB_CONTRACT_ADDRESS = '{{ contractAddress }}';
-    const TICKET_STUB_ABI = JSON.parse('{{ contractABI | safe }}');
-
-    // Public RPCs - no API key needed for read operations
-    // ENS resolution uses mainnet, contract writes go through user's wallet
-    const config = createConfig({
-        chains: [arbitrum, mainnet],
-        transports: {
-            [arbitrum.id]: http('https://arb1.arbitrum.io/rpc'),
-            [mainnet.id]: http('https://cloudflare-eth.com'),
-        },
-    });
-
-    // ENS resolution for address field
-    async function resolveENS(ensName) {
-        try {
-            if (ensName.endsWith('.eth')) {
-                const address = await getEnsAddress(config, {
-                    name: ensName,
-                    chainId: mainnet.id
-                });
-                return address;
-            }
-        } catch (error) {
-            console.error('ENS resolution error:', error);
+    // Stubs printed from Dee's on carry the code after a #, which a browser never sends to the server.
+    // The ones before carry it after a ?, which it does.
+    function readCode() {
+        const afterHash = new URLSearchParams(window.location.hash.slice(1)).get('secret');
+        const code = afterHash ?? new URLSearchParams(window.location.search).get('secret');
+        if (!code) {
             return null;
         }
-        return null;
+        // Out of the address bar, so a shared link or a screenshot doesn't give the stub away.
+        window.history.replaceState(null, '', window.location.pathname);
+        document.getElementById('code-stayed').hidden = !afterHash;
+        document.getElementById('code-taken').hidden = Boolean(afterHash);
+        document.getElementById('code-read').hidden = false;
+        return code;
     }
-
-    // Address field validation and ENS resolution
-    document.getElementById('walletAddress').addEventListener('input', async function(e) {
-        const value = e.target.value.trim();
-        const ensDiv = document.getElementById('ensResolution');
-        
-        if (value.endsWith('.eth')) {
-            ensDiv.style.display = 'block';
-            ensDiv.textContent = 'Resolving ENS name...';
-            ensDiv.className = 'text-muted small mt-1';
-            
-            const resolvedAddress = await resolveENS(value);
-            if (resolvedAddress) {
-                ensDiv.textContent = `Resolves to: ${resolvedAddress}`;
-                ensDiv.className = 'text-success small mt-1';
-            } else {
-                ensDiv.textContent = 'ENS name not found';
-                ensDiv.className = 'text-danger small mt-1';
-            }
-        } else if (isAddress(value)) {
-            ensDiv.style.display = 'block';
-            ensDiv.textContent = 'Valid Ethereum address';
-            ensDiv.className = 'text-success small mt-1';
-        } else if (value.length > 0) {
-            ensDiv.style.display = 'block';
-            ensDiv.textContent = 'Invalid address format';
-            ensDiv.className = 'text-danger small mt-1';
-        } else {
-            ensDiv.style.display = 'none';
-        }
-    });
-
-    document.getElementById('claimForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
-        
-        let walletAddress = document.getElementById('walletAddress').value.trim();
-        const secret = document.getElementById('secretInput').value;
-        
-        if (!walletAddress || !secret) {
-            alert('Please fill in all fields');
-            return;
-        }
-
-        // Resolve ENS if needed
-        if (walletAddress.endsWith('.eth')) {
-            const resolvedAddress = await resolveENS(walletAddress);
-            if (!resolvedAddress) {
-                alert('Could not resolve ENS name. Please use a valid Ethereum address.');
-                return;
-            }
-            walletAddress = resolvedAddress;
-        }
-
-        // Validate address
-        if (!isAddress(walletAddress)) {
-            alert('Please enter a valid Ethereum address or ENS name');
-            return;
-        }
-
-        try {
-            // Convert secret to bytes32
-            const secretBytes = keccak256(toBytes(secret));
-            
-            // Show loading state
-            const submitBtn = e.target.querySelector('button[type="submit"]');
-            const originalText = submitBtn.textContent;
-            submitBtn.textContent = 'Claiming...';
-            submitBtn.disabled = true;
-
-            // Call the contract
-            const hash = await writeContract(config, {
-                abi: TICKET_STUB_ABI,
-                address: TICKET_STUB_CONTRACT_ADDRESS,
-                functionName: 'claimTicketStub',
-                args: [secretBytes],
-                account: walletAddress,
-            });
-
-            // Wait for transaction confirmation
-            const receipt = await waitForTransactionReceipt(config, {
-                hash,
-            });
-
-            // Redirect to success page
-            window.location.href = `?success=true&hash=${hash}`;
-
-        } catch (error) {
-            console.error('Error claiming ticket stub:', error);
-            alert('Error claiming ticket stub: ' + error.message);
-            
-            // Reset button
-            const submitBtn = e.target.querySelector('button[type="submit"]');
-            submitBtn.textContent = originalText;
-            submitBtn.disabled = false;
-        }
-    });
+    window.stubCode = readCode();
 </script>
 
 <style>
-    .responsive-ticket-stub {
-        max-width: 100%;
-        overflow: hidden;
-    }
-    
-    .responsive-ticket-stub > div {
-        transform: scale(0.8);
-        transform-origin: top left;
-        width: 125%;
-    }
-    
-    /* Mobile phones */
-    @media (max-width: 576px) {
-        .responsive-ticket-stub > div {
-            transform: scale(0.6);
-            width: 167%;
-        }
-    }
-    
-    /* Small tablets */
-    @media (min-width: 577px) and (max-width: 768px) {
-        .responsive-ticket-stub > div {
-            transform: scale(0.7);
-            width: 143%;
-        }
-    }
-    
-    /* Medium tablets and up */
-    @media (min-width: 769px) and (max-width: 991px) {
-        .responsive-ticket-stub > div {
-            transform: scale(0.75);
-            width: 133%;
-        }
-    }
-    
-    /* Desktop */
-    @media (min-width: 992px) {
-        .responsive-ticket-stub > div {
-            transform: scale(0.8);
-            width: 125%;
-        }
-    }
-    .ticket-stub-number {
-        position:absolute;
-    }
-    
-    /* Set stone interface styling */
-    .semi-transparent-bg {
-        background: linear-gradient(90deg, rgba(64, 70, 84, 0.7) 0%, rgba(58, 58, 62, .84) 100%);
-        border-radius: 15px;
-    }
-    
-    .pixel-font {
-        font-family: 'll-pixel', monospace;
-    }
+    .stub-page { max-width: 34rem; margin: 0 auto; padding-bottom: 2rem; }
+    .stub-page h1 { font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.15; margin: 1rem 0 0.75rem; }
+    .stub-page h2 { font-size: 1.3rem; line-height: 1.3; margin: 1.75rem 0 0.4rem; }
+    .stub-page p { margin: 0 0 0.75rem; }
+    /* The stub is laid out to the pixel, 485 wide, so a phone gets the whole thing smaller. */
+    .stub-picture { width: 485px; margin: 1.25rem 0; }
+    .stub-picture .row, .stub-picture [class*="col-"] { display: block; width: auto; max-width: none; margin: 0; padding: 0; }
+    .stub-picture .ticket-stub-container { line-height: 1.25; }
+    .stub-picture .venue { width: 125px; }
+    .stub-picture .ticket-stub-datetime { left: 366px; font-size: 0.95em; }
+    .stub-picture .ticket-stub-number { left: 322px; font-size: 0.95em; }
+    .stub-picture .col-1, .stub-picture .col-2 { display: none; }
+    @media (max-width: 34rem) { .stub-picture { zoom: 0.72; } }
+    @media (max-width: 23.9rem) { .stub-picture { zoom: 0.66; } }
+    @media (max-width: 21.9rem) { .stub-picture { zoom: 0.58; } }
+    .stub-claim { padding: 1rem 1.15rem 0.4rem; border: 2px dashed var(--cg-teal-edge); border-radius: 14px; background: var(--cg-plot); }
+    .stub-claim h2 { margin-top: 0; }
+    .stub-claim label { display: block; margin-bottom: 0.35rem; }
+    /* 16px or more, or an iPhone zooms the page when the field is tapped. */
+    .stub-claim input { width: 100%; padding: 0.65rem; font-size: 1rem; border: 1px solid var(--cg-teal-edge); border-radius: 8px; }
+    .stub-claim button { min-height: 2.75rem; padding: 0.5rem 1.1rem; margin: 0 0.35rem 0.35rem 0; font-size: 1rem; border: 1px solid var(--cg-teal-edge); border-radius: 8px; }
+    .stub-claim [type=submit], .stub-claim .stub-yes { font-weight: bold; }
+    .stub-claim button:disabled { opacity: 0.5; }
+    .stub-address { overflow-wrap: anywhere; }
+    .stub-complaint { font-weight: bold; }
+    /* A claimed stub's code is worth nothing, so the warnings about it go. */
+    .stub-claim:has([data-step="claimed"]:not([hidden])) ~ .stub-until { display: none; }
 </style>
-
-<!-- Include set stone functionality -->
-<script src="/js/bazaar/strike_set_stones.js"></script>
 {% endblock %}

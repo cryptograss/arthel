@@ -78,7 +78,7 @@ describe('Claim pages, drawn by the real generator', () => {
         const { generateSetStonePages } = await import('../src/build_logic/setstone_utils.js');
         const root = getProjectDirs().outputPrimaryRootDir;
         claimDir = path.join(root, 'cryptograss.live/blox-office/ticketstubs/claim');
-        generate = shows => generateSetStonePages(shows, path.join(root, 'cryptograss.live/setstones'));
+        generate = (shows, ...rest) => generateSetStonePages(shows, path.join(root, 'cryptograss.live/setstones'), ...rest);
     });
 
     test('the pages are the same after a show is renamed to the block it began at', () => {
@@ -91,7 +91,7 @@ describe('Claim pages, drawn by the real generator', () => {
             const pages = fs.readdirSync(claimDir).map(file => parseInt(file)).sort((a, b) => a - b);
             expect(pages).toEqual(Array.from({ length: 20 }, (_, i) => 140 + i));
             const page = fs.readFileSync(path.join(claimDir, '140.html'), 'utf8');
-            expect(page).toContain('Claim Ticket Stub #140');
+            expect(page).toContain("You've got stub #140");
             expect(page).toContain('140 / {140-159}');
         }
     });
@@ -110,20 +110,43 @@ describe('Claim pages, drawn by the real generator', () => {
         }
     });
 
-    test('a claim page reads a secret from after the # and, for the stubs already sold, after the ?', () => {
+    test('a claim page reads the code from after the # and, for the stubs already sold, after the ?, then hides it', () => {
         const script = fs.readFileSync(path.join(claimDir, '900.html'), 'utf8')
-            .split('<script>').find(part => part.includes('function populateSecretFromUrl')).split('</script>')[0];
-        const read = (hash, search) => {
-            const input = { value: '' };
-            const document = { readyState: 'complete', addEventListener() {}, getElementById: id => (id === 'secretInput' ? input : null) };
-            const logged = [];
-            new Function('window', 'document', 'console', script)({ location: { hash, search } }, document, { log: line => logged.push(line) });
-            expect(logged.join()).not.toContain('abc123');
-            return input.value;
+            .split('<script>').find(part => part.includes('function readCode')).split('</script>')[0];
+        const open = (hash, search) => {
+            const elements = {};
+            const document = { getElementById: id => (elements[id] ??= { hidden: null }) };
+            const addresses = [];
+            const window = { location: { hash, search, pathname: '/claim/900' }, history: { replaceState: (state, title, to) => addresses.push(to) } };
+            const code = new Function('window', 'document', script.replace(/window\.stubCode = readCode\(\);\s*$/, 'return readCode();'))(window, document);
+            return { code, addresses, stayed: elements['code-stayed']?.hidden === false };
         };
-        expect(read('#secret=abc123', '')).toBe('abc123');
-        expect(read('', '?secret=abc123')).toBe('abc123');
-        expect(read('', '')).toBe('');
+        expect(open('#secret=abc123', '')).toEqual({ code: 'abc123', addresses: ['/claim/900'], stayed: true });
+        expect(open('', '?secret=abc123')).toEqual({ code: 'abc123', addresses: ['/claim/900'], stayed: false }); // it went to the server
+        expect(open('', '')).toEqual({ code: null, addresses: [], stayed: false });
+    });
+
+    test('a claim page warns against the advice on the back of the stubs already sold', () => {
+        // Their paper says you can write "directly to the chain" with the secret, which lets anybody watching claim first.
+        const page = fs.readFileSync(path.join(claimDir, '900.html'), 'utf8');
+        expect(page).toContain('Never put the code on the blockchain yourself');
+    });
+
+    test('once there is a claim contract, a claim page offers to claim and never says it is closed', () => {
+        const contract = '0x5FbDB2315678afecb367f032d93F642f64180aa3';
+        const show = { title: 'Open', venue: 'V', locality: 'L', region1: 'R', blockheight: 1, local_date: 'D', sets: {}, ticket_stubs: { first: 910, count: 1 } };
+        generate({ '0-1': show }, contract);
+        const page = fs.readFileSync(path.join(claimDir, '910.html'), 'utf8');
+        expect(page).toContain(`data-stub="910" data-contract="${contract}"`);
+        expect(page).toContain('Yes, claim it');
+        expect(page).toContain('Never put the code on the blockchain yourself');
+        expect(page).not.toMatch(/isn't open yet|When claiming opens/);
+    });
+
+    test('a claim page offers no claim button while there is no claim contract', () => {
+        const page = fs.readFileSync(path.join(claimDir, '900.html'), 'utf8');
+        expect(page).toContain("Claiming isn't open yet");
+        expect(page).not.toMatch(/claimForm|0x1234567890/);
     });
 });
 
