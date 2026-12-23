@@ -11,6 +11,8 @@ import { normalize } from 'viem/ens';
 import { claimAddress, signClaim, ticketStubsABI } from '../../../build_logic/ticket_stubs.js';
 
 const NOBODY = '0x0000000000000000000000000000000000000000';
+// The server offers more for a payment once it has waited 15 minutes (GIVE_UP_SECONDS there), so not before then.
+const STUCK_AFTER = 16 * 60 * 1000;
 const plot = document.getElementById('stub-claim');
 const { contract, payer, rpcs } = plot.dataset;
 const stub = BigInt(plot.dataset.stub);
@@ -134,10 +136,14 @@ function confirm({ address, name }) {
 /** Waits for the token to exist, whoever sent it. A lost signal here loses nothing: the claim is already sent. */
 async function watch(transaction) {
     show('sent').querySelector('a').href = `https://etherscan.io/tx/${transaction}`;
+    const sentAt = Date.now();
     for (;;) {
         await new Promise(resolve => setTimeout(resolve, 4000));
         if (await read('isClaimed').catch(() => false)) {
             return showOwner();
+        }
+        if (Date.now() - sentAt > STUCK_AFTER) {
+            show('stuck');
         }
     }
 }

@@ -55,7 +55,11 @@
         </div>
         <div data-step="sent" hidden>
             <h2>It's on its way</h2>
-            <p>This usually takes under a minute. You can close this page: it will still get there. <a target="_blank" rel="noopener">Watch it on Etherscan</a></p>
+            <p>This usually takes under a minute. You can close this page, and scan your stub again to check on it. <a target="_blank" rel="noopener">Watch it on Etherscan</a></p>
+        </div>
+        <div data-step="stuck" hidden>
+            <h2>Scan your stub again</h2>
+            <p>This is taking too long, probably because Ethereum got busy. Your stub is safe. Scan it again and claim it the same way, and we'll give it a push.</p>
         </div>
         <div data-step="claimed" hidden>
             <h2>Stub #{{ tokenId }} is claimed</h2>
