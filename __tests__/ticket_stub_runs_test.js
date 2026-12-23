@@ -126,6 +126,12 @@ describe('Claim pages, drawn by the real generator', () => {
         expect(open('', '')).toEqual({ code: null, addresses: [], stayed: false });
     });
 
+    test('a claim page warns against the advice on the back of the stubs already sold', () => {
+        // Their paper says you can write "directly to the chain" with the secret, which lets anybody watching claim first.
+        const page = fs.readFileSync(path.join(claimDir, '900.html'), 'utf8');
+        expect(page).toContain('Never put the code on the blockchain yourself');
+    });
+
     test('a claim page offers no claim button while there is no claim contract', () => {
         const page = fs.readFileSync(path.join(claimDir, '900.html'), 'utf8');
         expect(page).toContain("Claiming isn't open yet");
