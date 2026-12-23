@@ -3,9 +3,10 @@ venue: "Bike Jesus"
 locality: "Prague"
 region1: "Czech Republic"
 timezone: "Europe/Prague"
-ticket_stubs: # printed: these numbers never change
+ticket_stubs: # printed: none of this changes
   first: 50
   count: 50
+  band: "Justin Holmes and The Immutable String Band"
 ensemble:
   "Justin Holmes": [ "guitar"]
   "Skyler Golden": [ "bass" ]

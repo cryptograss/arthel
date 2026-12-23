@@ -5,7 +5,7 @@
  *     stubs.html      THE SECRETS. Open it, print it, then delete it.
  *     register.json   for the claim contract: each stub's number and the address it is claimed with. No secret.
  *
- *     npm run print-ticket-stubs -- --show 0-26984235 --out ~/dees-stubs
+ *     npm run print-ticket-stubs -- --show 0-26983638 --out ~/dees-stubs
  *
  * The secrets are made once, here, so what is on the paper is what register.json was made from.
  */
@@ -83,7 +83,7 @@ export async function printTicketStubs({ show: showId, out }) {
     checkTicketStubRuns(shows);
     const show = shows[showId];
     if (!show) {
-        throw new Error(`--show needs a show's file name in src/data/shows, like 0-26984235. There is no ${showId}.`);
+        throw new Error(`--show needs a show's file name in src/data/shows, like 0-26983638. There is no ${showId}.`);
     }
     const run = ticketStubRun(show);
     if (run === null) {

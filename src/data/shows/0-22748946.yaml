@@ -5,9 +5,10 @@ locality: "Lancaster"
 region1: "New Hampshire"
 timezone: "America/New_York"
 poster: "posters/porcupine2025-poster.png"
-ticket_stubs: # printed: these numbers never change
+ticket_stubs: # printed: none of this changes
   first: 100
   count: 40
+  band: "Justin Holmes and The Immutable String Band"
 ensemble:
   "Justin Holmes": [ "guitar"]
   "Skyler Golden": [ "bass" ]

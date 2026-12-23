@@ -4,7 +4,7 @@
         <img src="{{ get_image("ticket-stub-gridremoved.png") }}"/>
 
         <div class="band-names">
-            Justin Holmes and The Immutable String Band
+            {{ show.ticket_stubs.band or "Justin Holmes' immutable strings" }}
         </div>
 
         <div class="venue">
