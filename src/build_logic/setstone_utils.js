@@ -5,8 +5,6 @@ import {imageMapping} from "./asset_builder.js";
 import { nesPalette } from "./graphics/palettes.js";
 import { renderPage } from "./utils/rendering_utils.js";
 import { getProjectDirs } from "./locations.js";
-import {ticketStubClaimerABI} from "../abi/ticketStubClaimerABI.js";
-import { ticketStubClaimerContractAddress } from "./constants.js";
 import { checkTicketStubRuns, ticketStubRun, unclaimedTicketStubs } from "./ticket_stubs.js";
 
 /**
@@ -52,8 +50,6 @@ export function generateSetStonePages(shows, outputDir) {
             let claimOutputPath = `/blox-office/ticketstubs/claim/${ticketStub.tokenId}.html`;
             let claimContext = {
                 tokenId: ticketStub.tokenId,
-                contractAddress: ticketStubClaimerContractAddress,
-                contractABI: JSON.stringify(ticketStubClaimerABI),
                 show: show,
                 ticketStub: ticketStub,
             };

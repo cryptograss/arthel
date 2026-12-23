@@ -86,22 +86,7 @@ describe('Claim Page Generation', () => {
         expect(claimPageContent).toContain('Test Show at Test Venue');
         expect(claimPageContent).toContain('Test City, Test State');
         expect(claimPageContent).toContain('2025-01-15');
-        expect(claimPageContent).toContain('Claim Ticket Stub #102');
-    });
-
-    test.skip('claim pages include contract integration code', () => {
-        const mockShows = createMockShow('0-22748946', 'Test Venue', 100, 3);
-        
-        generateSetStonePages(mockShows, testOutputDir);
-        
-        const claimPagePath = path.join(testOutputDir, 'cryptograss.live', 'blox-office', 'ticketstubs', 'claim', '101.html');
-        const claimPageContent = fs.readFileSync(claimPagePath, 'utf8');
-        
-        // Verify blockchain integration elements
-        expect(claimPageContent).toContain('claimTicketStub');
-        expect(claimPageContent).toContain('walletAddress');
-        expect(claimPageContent).toContain('secretInput');
-        expect(claimPageContent).toContain('writeContract');
+        expect(claimPageContent).toContain("You've got stub #102");
     });
 
     test('does not generate claim pages for shows without ticket stubs', () => {
@@ -136,7 +121,7 @@ describe('Claim Page Generation', () => {
             const claimPagePath = path.join(testOutputDir, 'cryptograss.live', 'blox-office', 'ticketstubs', 'claim', `${tokenId}.html`);
             const content = fs.readFileSync(claimPagePath, 'utf8');
             
-            expect(content).toContain(`Claim Ticket Stub #${tokenId}`);
+            expect(content).toContain(`You've got stub #${tokenId}`);
             expect(content).toContain(`tokenId: ${tokenId}`);
         }
     });
