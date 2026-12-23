@@ -3,8 +3,8 @@
 
 {#
     What a stub's QR code opens, so for most fans this is the first page of ours they ever see, on a phone, in a bar.
-    The claim contract isn't deployed yet, so this says so and offers no button. When it is, the claiming goes in
-    the "stub-claim" plot: readCode() below already has the code.
+    While constants.js has no ticketStubsContractAddress, this says claiming isn't open and offers no button. Once it
+    has one, js/claim_ticket_stub.js shows one step of the "stub-claim" plot at a time, with the code readCode() found.
 #}
 {% block main %}
 <article class="stub-page">
@@ -18,6 +18,59 @@
         {% include 'partials/ticketstub-front.njk' %}
     </div>
 
+    {% if ticketStubsContract %}
+    <section class="stub-claim" id="stub-claim" data-stub="{{ tokenId }}" data-contract="{{ ticketStubsContract }}" data-payer="{{ ticketStubsPayer }}" data-rpcs="{{ ethereumRpcs | join(' ') }}" aria-live="polite">
+        <div data-step="looking"><h2>Looking up your stub…</h2></div>
+        <div data-step="scan" hidden>
+            <h2>Scan your stub to claim it</h2>
+            <p>Nobody has claimed stub #{{ tokenId }} yet. If you have the paper, lift the flap and scan the code marked "URI".</p>
+        </div>
+        <div data-step="wrong-code" hidden>
+            <h2>That code isn't for stub #{{ tokenId }}</h2>
+            <p>Scan the code marked "URI" under the flap again. If it still says this, hang on to the paper and tell us.</p>
+        </div>
+        <div data-step="unregistered" hidden>
+            <h2>This stub can't be claimed yet</h2>
+            <p>We haven't registered stub #{{ tokenId }}. Hang on to the paper, and scan it again later.</p>
+        </div>
+        <div data-step="no-signal" hidden>
+            <h2>We couldn't look up your stub</h2>
+            <p>Your stub is safe. Check your signal and try again.</p>
+            <p><button type="button">Try again</button></p>
+        </div>
+        <form data-step="where" hidden>
+            <h2>Where should it go?</h2>
+            <p><label for="stub-to">Your wallet's address, or its name, like yours.eth</label>
+                <input id="stub-to" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="0x…"></p>
+            <p class="stub-complaint" hidden></p>
+            <p><button type="submit">Next</button> <button type="button" class="stub-use-mine" hidden>Use the wallet on this phone</button></p>
+            <p>It's free: we pay the network fee. No wallet yet? Hang on to the paper. It works whenever you're ready.</p>
+        </form>
+        <div data-step="confirm" hidden>
+            <h2>Send stub #{{ tokenId }} here?</h2>
+            <p class="stub-address"><b data-blank="name"></b> <span data-blank="address"></span></p>
+            <p>A stub can only be claimed once, and we can't move it afterward. Check that this is your wallet.</p>
+            <p class="stub-complaint" hidden></p>
+            <p><button type="button" class="stub-yes">Yes, claim it</button> <button type="button" class="stub-back">Go back</button></p>
+        </div>
+        <div data-step="sent" hidden>
+            <h2>It's on its way</h2>
+            <p>This usually takes under a minute. You can close this page: it will still get there. <a target="_blank" rel="noopener">Watch it on Etherscan</a></p>
+        </div>
+        <div data-step="claimed" hidden>
+            <h2>Stub #{{ tokenId }} is claimed</h2>
+            <p class="stub-address">It belongs to <a target="_blank" rel="noopener" data-blank="owner"></a></p>
+        </div>
+        <p id="code-read" hidden>We read the code on your stub. <span id="code-stayed">It never left your phone, and we took</span><span id="code-taken" hidden>We took</span> it out of this page's address, so you can share the link.</p>
+    </section>
+    <noscript><p>Claiming needs JavaScript turned on.</p></noscript>
+
+    <div class="stub-until">
+    <h2>Until you claim it</h2>
+    <p><b>Treat it like cash.</b> Whoever has the code under the flap can claim this stub, and we can't replace it. Don't post a picture of it.</p>
+    <p><b>Never put the code on the blockchain yourself,</b> even if your paper says you can. Anybody watching could copy it and claim your stub first. This page does it without showing the code to anyone.</p>
+    </div>
+    {% else %}
     <section class="stub-claim" id="stub-claim">
         <h2>Claiming isn't open yet</h2>
         <p>Hang on to the paper. When claiming opens, scan it again and claim stub #{{ tokenId }} here.</p>
@@ -27,10 +80,11 @@
     <h2>Until then</h2>
     <p><b>Treat it like cash.</b> Whoever has the code under the flap can claim this stub, and we can't replace it. Don't post a picture of it.</p>
     <p><b>Never put the code on the blockchain yourself,</b> even if your paper says you can. Anybody watching could copy it and claim your stub first. When claiming opens, this page will do it without showing the code to anyone.</p>
+    {% endif %}
 
     <h2>What you're claiming</h2>
     <p>A token on a blockchain that matches your paper stub. {% if show.ticketStubCount > 1 %}This show has {{ show.ticketStubCount }} stubs, and there's only one #{{ tokenId }}.{% else %}There's only one #{{ tokenId }}.{% endif %} The paper is yours to keep either way.</p>
-    <p>You'll need a crypto wallet to claim it, but you don't need one now.</p>
+    {% if not ticketStubsContract %}<p>You'll need a crypto wallet to claim it, but you don't need one now.</p>{% endif %}
 
     <p><a href="https://justinholmes.com">Hear the music at justinholmes.com</a></p>
 </article>
@@ -51,7 +105,7 @@
         document.getElementById('code-read').hidden = false;
         return code;
     }
-    readCode();
+    window.stubCode = readCode();
 </script>
 
 <style>
@@ -72,5 +126,15 @@
     @media (max-width: 21.9rem) { .stub-picture { zoom: 0.58; } }
     .stub-claim { padding: 1rem 1.15rem 0.4rem; border: 2px dashed var(--cg-teal-edge); border-radius: 14px; background: var(--cg-plot); }
     .stub-claim h2 { margin-top: 0; }
+    .stub-claim label { display: block; margin-bottom: 0.35rem; }
+    /* 16px or more, or an iPhone zooms the page when the field is tapped. */
+    .stub-claim input { width: 100%; padding: 0.65rem; font-size: 1rem; border: 1px solid var(--cg-teal-edge); border-radius: 8px; }
+    .stub-claim button { min-height: 2.75rem; padding: 0.5rem 1.1rem; margin: 0 0.35rem 0.35rem 0; font-size: 1rem; border: 1px solid var(--cg-teal-edge); border-radius: 8px; }
+    .stub-claim [type=submit], .stub-claim .stub-yes { font-weight: bold; }
+    .stub-claim button:disabled { opacity: 0.5; }
+    .stub-address { overflow-wrap: anywhere; }
+    .stub-complaint { font-weight: bold; }
+    /* A claimed stub's code is worth nothing, so the warnings about it go. */
+    .stub-claim:has([data-step="claimed"]:not([hidden])) ~ .stub-until { display: none; }
 </style>
 {% endblock %}

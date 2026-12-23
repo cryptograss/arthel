@@ -1,4 +1,5 @@
 import { initProjectDirs, getProjectDirs } from './locations.js';
+import { ticketStubsContractAddress } from './constants.js';
 initProjectDirs("cryptograss.live");
 
 import fs from 'fs';
@@ -31,6 +32,8 @@ function buildHtmlPluginInstances() {
             var chunks = ['main', 'upload_album'];
         } else if (relativePath.startsWith('tools/upload')) {
             var chunks = ['main', 'upload'];
+        } else if (relativePath.startsWith('blox-office/ticketstubs/claim/') && ticketStubsContractAddress) {
+            var chunks = ['main', 'claim_ticket_stub'];
         } else {
             var chunks = ['main'];
         }
@@ -112,6 +115,7 @@ export function buildConfig() {
         burn_token: `${frontendJSDir}/burn-token.js`,
         upload: `${frontendJSDir}/upload.js`,
         upload_album: `${frontendJSDir}/upload-album.js`,
+        claim_ticket_stub: `${frontendJSDir}/claim_ticket_stub.js`,
     },
     module: {
         rules: [
