@@ -274,11 +274,9 @@ pipeline {
         }
 
     }
-    post {
-        success {
-                archiveArtifacts artifacts: 'output/**/*'
-        }
-    }
+    // Nothing is archived. Until 25 Dec 2026 every build kept a whole copy of output/ in Jenkins (3,241 files, both
+    // sites among them), for the last 30 builds, on maybelle's root disk. The disk filled, and then archiving was
+    // what failed the builds. What a build makes is in PR_BUILDS_DIR, above, and nothing read the archived copies.
 
 }
 
