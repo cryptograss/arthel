@@ -1,0 +1,138 @@
+# The merch table
+
+The cryptograss merch table in three dimensions, for the show at Dee's on
+1 February 2027 (block 26,983,638). Point at a piece and a card says how it
+works, where it stands and what is left to do on it. Each piece is drawn as
+solid as its to-do items are done: a piece nobody has started is a drawing of
+itself, and one that is ready is all there.
+
+Justin asked for it in #merch.table on 26 Dec 2026, as "a powerful and
+palpable todo list for our Dee's show".
+
+It is a static page: no build, no server of its own, nothing to install. It is
+not part of either site's build.
+
+## Where its words come from
+
+Nothing it says is kept here. Each time the page opens (and every 90 seconds
+after) the reader's browser asks PickiPedia for:
+
+| What | Where | How it is matched |
+| --- | --- | --- |
+| How each piece works, and where it stands | [Cryptograss:Merch table](https://pickipedia.xyz/wiki/Cryptograss:Merch_table) | One `== section ==` per piece, by its heading (`section` in `src/config.js`). A `=== Where it stands ===` inside it is shown above the list. |
+| What is left to do | [VersionControl:Todo/merch.table](https://pickipedia.xyz/wiki/VersionControl:Todo/merch.table), and the items of [VersionControl:Todo/merch](https://pickipedia.xyz/wiki/VersionControl:Todo/merch) that name a piece | An item's `piece:` line |
+| The block | An Ethereum RPC (`RPCS` in `src/config.js`) | |
+
+So to change what a card says, edit the wiki. To move the table along, tick an
+item on the list.
+
+### Two keys on a to-do item
+
+The lists are the ordinary Mood lists (YAML between `<todo>` tags). The demo
+reads two keys that the wiki and magenta ignore:
+
+```yaml
+- task: "Set the price of a ticket stub at Dee's"
+  who: justin, skyler
+  kind: decide
+  piece: ticket-stubs, price-sign    # which piece, or pieces, it is on
+  due: 26781000                      # a block height
+```
+
+- `piece:` is one or more of the ids in `src/config.js`: `table`,
+  `ticket-stubs`, `tip-bucket`, `tap-to-pay`, `set-stones`, `stone-printer`,
+  `chartifacts`, `poster-projects`, `poster-merch`, `lights`, `hats`,
+  `shirts`, `stickers`, `price-sign`, `seller`, `travel-case`.
+- An item of the table's own list with no `piece:` is still shown, under "Not
+  on a piece yet". An item of another list with none is that list's business
+  and is left out.
+- `due:` is a block height. A date there is shown as written, with a question
+  mark: nothing guesses a block from it.
+- Done is what the wiki calls done (`done: true`, `yes`, or a sentence saying
+  why).
+- Keep a list in one `<todo>` block. The wiki reads every block on a page;
+  magenta's bar reads only the first. The page says so if a list has two.
+
+## What is a stand-in
+
+The table is drawn from what is known on 26 Dec 2026, and most of it isn't
+decided. Sizes are real where there is a real thing to measure: a 6 ft table,
+a 4 by 6 print, an 18 by 24 board, a carry-on bag. The rest is there to be
+pointed at:
+
+- Both posters say SKETCH across them, and their codes are not codes.
+- The framed charts name no tune and nobody's part.
+- The price sign has question marks for prices.
+- Whoever runs the table is a figure with an empty name badge.
+- "Our lights" turns the lamps we bring on and off, whatever the list says
+  about them. "Finished" draws every piece whole: where this is going.
+
+## Files
+
+```
+index.html, styles.css
+src/config.js      which wiki pages, which block, and the pieces
+src/data.js        reads the wiki; which item is on which piece
+src/pieces.js      the things on the table, built from boxes and painted canvases
+src/textures.js    what is painted on them
+src/fill.js        a piece as solid as its items are done
+src/scene.js       the room, the camera
+src/ui.js          the list of pieces, and the card
+src/main.js        puts it together
+assets/            two pictures (below)
+vendor/            three and js-yaml, each as one file, with its licence
+tools/             look.cjs takes pictures of it; check.cjs checks it; put.sh puts it where it is served
+```
+
+To add a piece: give it an id in `src/config.js`, a builder of the same id in
+`src/pieces.js`, and a section on the docs page. Then name it on an item.
+
+## Running it
+
+Any static file server:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory merch-table
+```
+
+- `#ticket-stubs` (any piece id) on the address opens that piece.
+- `?see=finished` opens with every piece whole.
+
+On hunter it is served from a copy in the Mood's folder, `/moods/merch/table/`,
+at https://merch4.hunter.pickipedia.xyz/ (maybelle-config, `mood_servers`). To
+put a change there:
+
+```sh
+sh merch-table/tools/put.sh /moods/merch/table
+```
+
+## Checking it
+
+```sh
+npm test                                              # __tests__/merch_table_test.js, with the rest of arthel's
+node merch-table/tools/check.cjs http://127.0.0.1:8000/   # the page itself, against the live wiki
+node merch-table/tools/look.cjs http://127.0.0.1:8000/ /tmp desk=1440x900 phone=390x844 fin=1440x900?see=finished
+```
+
+`npm test` covers how a list is read and which piece an item lands on, with no
+browser and no network. `check.cjs` opens the page in a headless Chromium,
+counts the lists its own way, and asks the page for the same numbers, the same
+solidity, a card with its docs for every piece under the pointer, and a
+phone-sized look. Both tools need `playwright-core` and a Chromium (`CHROME`,
+`PLAYWRIGHT_CORE`).
+
+## What came from where
+
+- `assets/ticket-stub.png`: a copy of `src/images/ticket-stub-gridremoved.png`
+  in this repository, so that the folder can be served on its own. A test
+  fails when the two differ.
+- `assets/pickipedia-logo.png`: `assets/logo-2x.png` in the pickipedia
+  repository (72908b6), 540 pixels square. That is the biggest copy there is,
+  and it is too small to print on a shirt.
+- The diamond on a Set Stone print follows `setstone_drawing.js`, and its
+  colours are from `palettes.js`.
+- `vendor/`: three 0.188.0 and js-yaml at the version in `package-lock.json`,
+  both MIT. `sh merch-table/vendor/make.sh` makes them again.
+
+Checked at block 26,716,716 (26 Dec 2026) against arthel `6768df5`, the docs
+page at revision 25536 and the lists at 25537 and 25538.

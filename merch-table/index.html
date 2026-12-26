@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The merch table</title>
+<meta name="description" content="The cryptograss merch table in three dimensions: how each piece works, where it stands, and what is left to do before the show.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.bundle.min.js", "js-yaml": "./vendor/js-yaml.min.js" } }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="A merch table in three dimensions. The same pieces are listed beside it."></canvas>
+<div id="labels"></div>
+
+<header id="top">
+    <div id="title">
+        <h1>The merch table</h1>
+        <p id="where"></p>
+    </div>
+    <div id="clock" title="">
+        <strong id="blocks-left">&hellip;</strong>
+        <span id="clock-words">blocks to showtime</span>
+        <small id="clock-detail"></small>
+    </div>
+</header>
+
+<nav id="pieces" aria-label="What is on the table">
+    <div id="overall"></div>
+    <div id="who" role="group" aria-label="Whose move"></div>
+    <ol id="piece-list"></ol>
+    <div id="sources"></div>
+</nav>
+
+<aside id="card" aria-live="polite"></aside>
+
+<div id="switches">
+    <button id="lamp" type="button" aria-pressed="true">Our lights</button>
+    <button id="names" type="button" aria-pressed="true">Labels</button>
+    <button id="finished" type="button" aria-pressed="false" title="See the table with everything done">Finished</button>
+    <button id="home" type="button">Whole table</button>
+    <button id="list" type="button">The list</button>
+</div>
+
+<div id="trouble" role="status" hidden></div>
+<noscript><p style="padding:2rem;color:#fff">This page draws the merch table with JavaScript. The documentation it shows is at
+<a href="https://pickipedia.xyz/wiki/Cryptograss:Merch_table">Cryptograss:Merch table</a> on PickiPedia.</p></noscript>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
