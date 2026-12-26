@@ -111,7 +111,8 @@ async function open(browser, address, viewport, hasTouch = false) {
             overall: document.querySelector('#overall .big').textContent,
             docs: { missing: state.docs.missing, revid: state.docs.revid, unmatched: state.docs.unmatched.map(section => section.title) },
             problems: state.problems,
-            unplaced: state.arranged.unplaced.filter(item => !item.done).map(item => item.task),
+            unplaced: state.arranged.unplaced.filter(item => !item.done).length,
+            strangers: state.arranged.unplaced.filter(item => item.strangers.length).map(item => `${item.strangers.join(', ')} ("${item.task}")`),
             block: state.block,
         };
     }, config.PIECES.map(piece => piece.id));
@@ -144,7 +145,8 @@ async function open(browser, address, viewport, hasTouch = false) {
     check('each piece is as solid as its items are done', unsolid.length === 0, unsolid.join('; '));
     check('each piece has its section of the docs', undocumented.length === 0, undocumented.join(', '));
     check('each piece has its tag in view', untagged.length === 0, untagged.join(', '));
-    check('every item on the table\'s own list is on a piece', seen.unplaced.length === 0, seen.unplaced.join(' | '));
+    check("no item names a piece that isn't there", seen.strangers.length === 0, seen.strangers.join(' | '));
+    console.log(`      ${seen.unplaced} open item(s) on the table's own list are on no piece`);
 
     check("the number at the top is the lists' number", seen.overall === `${wiki.overall.done} of ${wiki.overall.total} done`,
         `page "${seen.overall}", lists ${wiki.overall.done} of ${wiki.overall.total}`);

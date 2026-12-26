@@ -338,7 +338,7 @@ export function makeUI(actions) {
         }
         const loose = state.arranged.unplaced.filter(item => !item.done);
         if (loose.length) {
-            parts.push(h('section', { class: 'todo' }, h('h3', {}, 'Not on a piece yet', h('span', { class: 'n' }, String(loose.length))),
+            parts.push(h('section', { class: 'todo' }, h('h3', {}, 'On no piece', h('span', { class: 'n' }, String(loose.length))),
                 itemList(loose, state, { showPieces: true, onPiece: pick })));
         }
         if (docs && docs.unmatched.length) {

@@ -12,9 +12,9 @@ export const DOCS_PAGE = 'Cryptograss:Merch table';
 
 // To-do lists. An item is shown on a piece when it carries `piece: <id>`
 // (several ids, comma-separated, put it on each). Items of the first list
-// that carry no piece are shown as "not on a piece yet", so nothing on the
-// table's own list goes unseen; untagged items of the other lists are theirs
-// and are left out.
+// that carry no piece are shown under "On no piece", so nothing on the
+// table's own list goes unseen (a merge of this page, a page to verify);
+// untagged items of the other lists are theirs and are left out.
 export const TODO_PAGES = ['VersionControl:Todo/merch.table', 'VersionControl:Todo/merch'];
 
 export const SHOW = {

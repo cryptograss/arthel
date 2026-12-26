@@ -43,9 +43,12 @@ reads two keys that the wiki and magenta ignore:
   `ticket-stubs`, `tip-bucket`, `tap-to-pay`, `set-stones`, `stone-printer`,
   `chartifacts`, `poster-projects`, `poster-merch`, `lights`, `hats`,
   `shirts`, `stickers`, `price-sign`, `seller`, `travel-case`.
-- An item of the table's own list with no `piece:` is still shown, under "Not
-  on a piece yet". An item of another list with none is that list's business
-  and is left out.
+- An item of the table's own list with no `piece:` is still shown, under "On no
+  piece": a merge of this page, say, or a page to verify. It isn't counted in
+  the number at the top. An item of another list with none is that list's
+  business and is left out.
+- A `piece:` that names no piece is shown there too, with the name and a
+  question mark, and `check.cjs` fails on it.
 - `due:` is a block height. A date there is shown as written, with a question
   mark: nothing guesses a block from it.
 - Done is what the wiki calls done (`done: true`, `yes`, or a sentence saying
