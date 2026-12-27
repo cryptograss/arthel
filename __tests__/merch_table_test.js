@@ -2,8 +2,10 @@
 // and which piece of the table each item lands on. No browser and no network here:
 // merch-table/tools/check.cjs is the one that opens the page against the live wiki.
 
+import { readFileSync } from 'fs';
 import { itemsOf, arrange, tally, anchorOf, headingKey, wikiUrl } from '../merch-table/src/data.js';
 import { PIECES, TODO_PAGES, DOCS_PAGE, SHOW } from '../merch-table/src/config.js';
+import lag from '../merch-table/tools/bacon-lag.cjs';
 
 const [TABLE_LIST, MERCH_LIST] = TODO_PAGES;
 
@@ -235,6 +237,27 @@ describe('what is on the table', () => {
         }
     });
 
+    test('what Justin asked for on 27 Dec 2026 is a piece too: a way to browse /bacon/ at the table', () => {
+        expect(PIECES.map(piece => piece.id)).toContain('bacon-screen');
+    });
+
+    test('each piece has a builder of its own id: the page stops at one that has none', () => {
+        const source = readFileSync(new URL('../merch-table/src/pieces.js', import.meta.url), 'utf8');
+        const builders = source.slice(source.indexOf('export const BUILDERS'));
+        expect(builders.length).toBeGreaterThan(100);
+        for (const piece of PIECES) {
+            const key = piece.id.includes('-') ? `'${piece.id}':` : `${piece.id},`;
+            expect(builders).toContain(`    ${key}`);
+        }
+    });
+
+    test('the README names every piece an item can be put on, and no other', () => {
+        const readme = readFileSync(new URL('../merch-table/README.md', import.meta.url), 'utf8');
+        const list = readme.slice(readme.indexOf('- `piece:` is one or more of'), readme.indexOf('- An item of the table'));
+        const named = [...list.matchAll(/`([a-z][a-z0-9-]*)`/g)].map(match => match[1]).filter(id => id !== 'piece');
+        expect(named).toEqual(PIECES.map(piece => piece.id));
+    });
+
     test('a heading matches its piece whatever its case and punctuation', () => {
         expect(headingKey('Poster: what each thing is')).toBe(headingKey('poster — What each thing is'));
     });
@@ -258,5 +281,65 @@ describe('what is on the table', () => {
     test('pages are addressed as the wiki addresses them', () => {
         expect(wikiUrl(DOCS_PAGE)).toBe('https://pickipedia.xyz/wiki/Cryptograss:Merch_table');
         expect(wikiUrl(DOCS_PAGE, 'Ticket_stubs')).toBe('https://pickipedia.xyz/wiki/Cryptograss:Merch_table#Ticket_stubs');
+    });
+});
+
+describe('how far /bacon/ is behind the chain (tools/bacon-lag.cjs)', () => {
+    // graph.json as pickipedia's tools/set_stones.py writes it: `stones` by the show's place in `music`,
+    // each stone starting with its token; `stones_read` saying which block they were read at.
+    const key = lag.showKey(SHOW);
+    const graph = (music, stones, total) => ({
+        music: music.map(id => [id, 'show']),
+        stones,
+        stones_read: { chain: 'arbitrum', contract: '0x39269b3FddFc9bf0626e5CFe4424aa51A77f7678', block: 537035715, total },
+    });
+    const elsewhere = graph(['arthel:show:0-21940657'], { 0: [[4, 0, [23, 10, 34]]] }, 1);
+    const tonight = graph(['arthel:show:0-21940657', key], { 0: [[4, 0, [23, 10, 34]]], 1: [[5, 0, [1, 2, 3]], [6, 1, [4, 5, 6]]] }, 3);
+    const verdicts = given => lag.judge({ key, limit: 60, ...given }).map(([, ok]) => ok);
+    const words = given => lag.judge({ key, limit: 60, ...given }).map(([, , how]) => how);
+
+    test("tonight's show goes by its file's name in arthel", () => {
+        expect(key).toBe('arthel:show:0-26983638');
+    });
+
+    test('what the graph holds: which stones, and when they were read', () => {
+        expect(lag.stonesIn(elsewhere, key)).toEqual({
+            show: false, tonight: [], tokens: [4], contract: '0x39269b3FddFc9bf0626e5CFe4424aa51A77f7678', block: 537035715, total: 1,
+        });
+        const read = lag.stonesIn(tonight, key);
+        expect(read.show).toBe(true);
+        expect(read.tonight.map(stone => stone[0])).toEqual([5, 6]);
+        expect(read.tokens).toEqual([4, 5, 6]);
+    });
+
+    test('a graph with no stones in it at all still reads', () => {
+        expect(lag.stonesIn({ music: [[key, 'show']] }, key)).toEqual({ show: true, tonight: [], tokens: [], contract: null, block: null, total: null });
+        expect(lag.stonesIn({}, key).show).toBe(false);
+    });
+
+    test('all three hold: the show is there, every stone is there, and they were read just now', () => {
+        expect(verdicts({ graph: lag.stonesIn(tonight, key), chainTotal: 3, age: 12 })).toEqual([true, true, true]);
+    });
+
+    test("tonight's show missing from the graph fails, by name", () => {
+        const given = { graph: lag.stonesIn(elsewhere, key), chainTotal: 1, age: 12 };
+        expect(verdicts(given)).toEqual([false, true, true]);
+        expect(words(given)[0]).toContain('arthel:show:0-26983638');
+    });
+
+    test('a stone on the chain that the graph lacks fails, and says how many', () => {
+        const given = { graph: lag.stonesIn(tonight, key), chainTotal: 5, age: 12 };
+        expect(verdicts(given)).toEqual([true, false, true]);
+        expect(words(given)[1]).toBe("3 of 5: 2 the page can't draw yet");
+    });
+
+    test('stones read too long ago fail, at the limit and past it', () => {
+        expect(verdicts({ graph: lag.stonesIn(tonight, key), chainTotal: 3, age: 59 })).toEqual([true, true, true]);
+        expect(verdicts({ graph: lag.stonesIn(tonight, key), chainTotal: 3, age: 60 })).toEqual([true, true, false]);
+        expect(verdicts({ graph: lag.stonesIn(tonight, key), chainTotal: 3, age: 536 })).toEqual([true, true, false]);
+    });
+
+    test("a chain that doesn't answer, or a graph that doesn't say when, is a failure and not a pass", () => {
+        expect(verdicts({ graph: lag.stonesIn(tonight, key), chainTotal: null, age: null })).toEqual([true, false, false]);
     });
 });

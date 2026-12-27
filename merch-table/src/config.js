@@ -39,6 +39,7 @@ export const PIECES = [
     { id: 'tap-to-pay', short: 'Tap-to-pay', name: 'Tap-to-pay', section: 'Tap-to-pay', fill: 'x' },
     { id: 'set-stones', short: 'Stones', name: 'Set Stones', section: 'Set Stones', fill: 'y' },
     { id: 'stone-printer', short: 'Printer', name: 'Stone printer', section: 'Stone printer', fill: 'y' },
+    { id: 'bacon-screen', short: 'Bacon', name: 'Bacon screen', section: 'Bacon screen', fill: 'y' },
     { id: 'chartifacts', short: 'Chartifacts', name: 'Framed Chartifacts', section: 'Framed Chartifacts', fill: 'y' },
     { id: 'poster-projects', short: 'QR poster', name: 'Poster: the projects', section: 'Poster: the projects', fill: 'y' },
     { id: 'poster-merch', short: 'Merch poster', name: 'Poster: what each thing is', section: 'Poster: what each thing is', fill: 'y' },

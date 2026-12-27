@@ -31,11 +31,16 @@ export const headingKey = text => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ')
 const DROP = 'script, style, link, meta, iframe, object, embed, form, input, button, textarea, select, '
     + '.mw-editsection, .toc, #toc, .mw-empty-elt';
 
+// What a bot wrote and no person has verified, as the wiki marks it: {{Bot_proposes}}, or a <proposed> tag.
+const PROPOSED = '.bot-proposal, .pv-proposed';
+
 // The wiki's own HTML, made safe to put in this page: no scripts or styles of
 // its own, and every link and picture pointed back at the wiki.
 function clean(root) {
     root.querySelectorAll(DROP).forEach(el => el.remove());
-    // The wiki marks each paragraph a bot wrote and no person has verified with "[unverified]".
+    // The wiki marks each paragraph a bot wrote and no person has verified: "[unverified]" after a
+    // {{Bot_proposes}} one, and a badge and a byline inside a <proposed> one (the wiki's tools use
+    // the tag for a line with "=" or a template in it, such as an address with a query).
     // A card says it once instead (see unverifiedBy), so the marks themselves go.
     for (const proposal of root.querySelectorAll('.bot-proposal')) {
         const mark = proposal.nextElementSibling;
@@ -43,6 +48,7 @@ function clean(root) {
             mark.remove();
         }
     }
+    root.querySelectorAll('.pv-proposed__badge, .pv-proposed__byline').forEach(el => el.remove());
     for (const el of root.querySelectorAll('*')) {
         for (const attr of [...el.attributes]) {
             if (/^on/i.test(attr.name) || attr.name === 'style' || attr.name === 'id' || attr.name === 'srcset') {
@@ -103,15 +109,15 @@ function splitAt(nodes, level) {
 
 const hasWords = nodes => nodes.some(node => node.textContent.trim() !== '');
 
-// Who wrote the words in these nodes that no person has verified yet (the wiki's Bot_proposes marks).
+// Who wrote the words in these nodes that no person has verified yet (the wiki's marks, of either kind).
 export function unverifiedBy(nodes) {
     const by = new Set();
     for (const node of nodes) {
         if (node.nodeType !== 1) {
             continue;
         }
-        const marked = [...node.querySelectorAll('.bot-proposal')];
-        if (node.classList.contains('bot-proposal')) {
+        const marked = [...node.querySelectorAll(PROPOSED)];
+        if (node.matches(PROPOSED)) {
             marked.push(node);
         }
         marked.forEach(el => by.add(el.getAttribute('data-proposed-by') || 'a bot'));

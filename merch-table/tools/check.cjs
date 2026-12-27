@@ -154,6 +154,7 @@ async function open(browser, address, viewport, hasTouch = false) {
     // Point at each piece: its card comes up, with its name and its docs.
     const unreachable = [];
     const deaf = [];
+    const marked = [];
     for (const piece of config.PIECES) {
         const spot = await page.evaluate(id => {
             const { probe } = window.merchTable;
@@ -176,10 +177,26 @@ async function open(browser, address, viewport, hasTouch = false) {
                 && document.querySelector('#card .doc.summary'), [piece.id, piece.name], { timeout: 8000 });
         } catch {
             deaf.push(piece.id);
+            continue;
+        }
+        // The wiki marks what a bot wrote and nobody has verified, in two ways. The card says so once.
+        const marks = await page.evaluate(() => {
+            const card = document.querySelector('#card');
+            return {
+                stray: card.querySelectorAll('.pv-proposed__badge, .pv-proposed__byline').length
+                    + [...card.querySelectorAll('sup')].filter(el => /unverified/i.test(el.textContent)).length,
+                unsaid: Boolean(card.querySelector('[data-proposed-by]')) && !card.querySelector('.unverified'),
+            };
+        });
+        if (marks.stray) {
+            marked.push(`${piece.id}: ${marks.stray} of the wiki's own marks`);
+        } else if (marks.unsaid) {
+            marked.push(`${piece.id}: nothing says who wrote it`);
         }
     }
     check('each piece can be pointed at from where the page opens', unreachable.length === 0, unreachable.join(', '));
     check('pointing at a piece brings up its card and its docs', deaf.length === 0, deaf.join(', '));
+    check("a card says once who wrote what nobody has verified, and carries none of the wiki's marks", marked.length === 0, marked.join(', '));
 
     // Click keeps it; Escape lets go.
     {

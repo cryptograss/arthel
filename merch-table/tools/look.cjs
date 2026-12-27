@@ -22,8 +22,9 @@ const [url, out, ...views] = process.argv.slice(2);
         page.on('console', message => { if (message.type() === 'error') errors.push(`console: ${message.text()}`); });
         page.on('requestfailed', request => errors.push(`failed: ${request.url()}`));
         await page.goto(url + (query ? `?${query}` : '') + (hash ? `#${hash}` : ''));
-        await page.waitForFunction('window.merchTable && window.merchTable.state.readAt', null, { timeout: 30000 });
-        await page.waitForFunction('!window.merchTable.probe || window.merchTable.probe.settled()', null, { timeout: 30000 });
+        // A minute each, as check.cjs gives: with no graphics card a flight to a piece can take most of one.
+        await page.waitForFunction('window.merchTable && window.merchTable.state.readAt', null, { timeout: 60000 });
+        await page.waitForFunction('!window.merchTable.probe || window.merchTable.probe.settled()', null, { timeout: 60000 });
         if (process.env.POINT) {
             // Put the pointer on a piece, as a person would.
             const spot = await page.evaluate(id => {

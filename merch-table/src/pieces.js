@@ -66,7 +66,10 @@ const EASELS = {
 };
 const BOARD = { width: 0.457, height: 0.61, foot: 1.126, lean: -0.102 };
 
-const DEES = { venue: "Dee's Country Cocktail Lounge", place: 'Madison, Tennessee', block: 26983638, range: '160–199' };
+const DEES = { venue: "Dee's Country Cocktail Lounge", short: "Dee's", place: 'Madison, Tennessee', block: 26983638, range: '160–199' };
+
+// The screen stands at the front of the table, beside the printer: a stone is struck, printed, and seen on the graph.
+const SCREEN = { x: 0.005, z: 0.25, turn: 0.04, lean: -0.7, width: 0.248, height: 0.179 };
 
 // ---------------------------------------------------------------- the table
 
@@ -195,6 +198,28 @@ function stonePrinter() {
     print.position.set(0, 0.0255, 0.12);
     made.add(print);
     return made;
+}
+
+// ---------------------------------------------------------------- the screen
+
+// A stand-in: a tablet of the 11 inch kind (248 by 179 mm) on a folding stand, leaning well back,
+// since whoever reads it is standing over it. Which screen it really is isn't decided (it is on the list).
+function baconScreen() {
+    const { x, z, turn, lean, width, height } = SCREEN;
+    const shell = std({ color: 0x17181b, roughness: 0.35, metalness: 0.4 });
+    const steel = std({ color: 0x8e9196, roughness: 0.4, metalness: 0.7 });
+    const face = paint.asTexture(paint.baconScreen(DEES, STONES[0]));
+    const tablet = group([0, 0.012, 0], [lean, 0, 0],
+        box(width, height, 0.0065, shell, [0, height / 2, 0]),
+        mesh(new THREE.PlaneGeometry(width - 0.016, height - 0.016),
+            std({ map: face, emissive: 0xffffff, emissiveMap: face, emissiveIntensity: 0.28, roughness: 0.3 }), [0, height / 2, 0.0036]));
+    // where the back of the tablet is, two thirds of the way up it: the prop meets it there
+    const rest = V(0, 0.012 + height * 0.66 * Math.cos(lean), height * 0.66 * Math.sin(lean) - 0.004);
+    return group([x, T, z], [0, turn, 0],
+        tablet,
+        box(0.13, 0.006, 0.15, steel, [0, 0.003, -0.062]),
+        box(0.13, 0.016, 0.006, steel, [0, 0.011, 0.012]),
+        rod(V(0, 0.005, -0.128), rest, 0.005, steel));
 }
 
 // ---------------------------------------------------------------- charts
@@ -398,7 +423,7 @@ function priceSign() {
     const face = sheet(0.105, 0.14, paint.asTexture(paint.priceSign()), { thick: 0.002, edge: 0x1d1a17 });
     face.position.y = 0.07;
     const behind = box(0.105, 0.14, 0.002, std({ color: 0x1d1a17 }), [0, 0.07, 0]);
-    return group([0.06, T, 0.27], [0, 0.1, 0],
+    return group([0.205, T, 0.15], [0, -0.08, 0],
         group([0, 0, 0.018], [-0.26, 0, 0], face),
         group([0, 0, -0.018], [0.26, 0, 0], behind));
 }
@@ -456,6 +481,7 @@ export const BUILDERS = {
     'tap-to-pay': tapToPay,
     'set-stones': setStones,
     'stone-printer': stonePrinter,
+    'bacon-screen': baconScreen,
     chartifacts,
     'poster-projects': () => poster('poster-projects', paint.posterProjects()),
     'poster-merch': () => poster('poster-merch', paint.posterMerch()),

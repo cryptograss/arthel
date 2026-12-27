@@ -521,6 +521,186 @@ export function phoneScreen() {
     return canvas;
 }
 
+// ---------------------------------------------------------------- the screen
+
+function dotted(g, from, to, colour, width = 5) {
+    g.save();
+    g.strokeStyle = colour;
+    g.lineWidth = width;
+    g.lineCap = 'round';
+    g.setLineDash([2, 15]);
+    g.beginPath();
+    g.moveTo(from[0], from[1]);
+    g.lineTo(to[0], to[1]);
+    g.stroke();
+    g.restore();
+}
+
+// "This one is new": a ring round it, and the words.
+function justNow(g, x, y, radius, wordsAt) {
+    g.save();
+    g.strokeStyle = '#ff5a1f';
+    g.lineWidth = 7;
+    g.beginPath();
+    g.arc(x, y, radius, 0, Math.PI * 2);
+    g.stroke();
+    g.globalAlpha = 0.35;
+    g.lineWidth = 5;
+    g.beginPath();
+    g.arc(x, y, radius + 16, 0, Math.PI * 2);
+    g.stroke();
+    g.globalAlpha = 1;
+    g.fillStyle = '#d6400a';
+    g.font = `bold 30px ${SANS}`;
+    g.textAlign = 'center';
+    g.fillText('just now', wordsAt[0], wordsAt[1]);
+    g.restore();
+}
+
+// What the screen on the table shows: a bacon graph of tonight's show, with what somebody has
+// just bought hanging beside it. A sketch of pickipedia.xyz/bacon, not a picture of it: the show
+// in the middle with its ring, its pickers round it, a Set Stone as a gem on a dotted line (which
+// /bacon/ draws today) and a ticket stub on another (which it doesn't yet). Nobody is named.
+// And no bacon: the word only ever means Kevin (Justin, #ramp, 11 Dec 2026).
+export function baconScreen(show, [base, shadow, highlight]) {
+    const [canvas, g] = board(1024, 720);
+    const ground = '#f6f5ef';
+    g.fillStyle = ground;
+    g.fillRect(0, 0, 1024, 720);
+
+    const middle = [512, 318];
+    const band = [512, 556];
+    const pickers = [[176, 398], [286, 628], [876, 372], [856, 566], [690, 654]];
+
+    // who has played with whom: the lines, under everything
+    g.lineCap = 'round';
+    const tie = (from, to, bend, colour, width) => {
+        g.strokeStyle = colour;
+        g.lineWidth = width;
+        g.beginPath();
+        g.moveTo(from[0], from[1]);
+        g.quadraticCurveTo((from[0] + to[0]) / 2 + bend[0], (from[1] + to[1]) / 2 + bend[1], to[0], to[1]);
+        g.stroke();
+    };
+    pickers.forEach((picker, i) => {
+        tie(band, picker, [0, i % 2 ? 34 : -34], '#2f8a44', 6);
+        tie(band, picker, [0, i % 2 ? 54 : -54], '#2f8a44', 3);
+    });
+    tie(pickers[2], pickers[3], [44, 0], '#e0920a', 6);
+    tie(pickers[0], pickers[1], [-40, 0], '#2f8a44', 5);
+    tie(pickers[3], pickers[4], [30, 40], '#e0920a', 5);
+    g.strokeStyle = '#3c3c3c';
+    g.lineWidth = 3;
+    for (const dx of [-5, 5]) {
+        g.beginPath();
+        g.moveTo(middle[0] + dx, middle[1]);
+        g.lineTo(band[0] + dx, band[1]);
+        g.stroke();
+    }
+
+    // what was just bought, each on a dotted line to the night it is of
+    const stone = [262, 176];
+    const stub = [792, 150];
+    dotted(g, stone, middle, base);
+    dotted(g, stub, middle, '#8a6a3c');
+
+    // the bar across the top
+    g.fillStyle = '#3d6a4f';
+    g.fillRect(0, 0, 1024, 62);
+    g.fillStyle = '#2f5540';
+    g.fillRect(0, 58, 1024, 4);
+    g.fillStyle = '#f4f1e6';
+    g.textAlign = 'center';
+    g.font = `bold 27px ${SERIF}`;
+    g.fillText('THE ORACLE OF BLUEGRASS BACON', 512, 41);
+
+    // the pickers
+    for (const [x, y] of pickers) {
+        g.fillStyle = '#ffffff';
+        g.strokeStyle = '#111111';
+        g.lineWidth = 5;
+        g.beginPath();
+        g.arc(x, y, 21, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.fillStyle = 'rgba(20,20,20,0.55)';
+        g.fillRect(x - 58, y + 34, 116, 9);
+        g.fillStyle = 'rgba(20,20,20,0.25)';
+        g.fillRect(x - 36, y + 51, 72, 7);
+    }
+
+    // the band
+    g.fillStyle = '#16301f';
+    g.strokeStyle = '#111111';
+    g.lineWidth = 5;
+    g.beginPath();
+    g.arc(band[0], band[1], 34, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+
+    // tonight, in the middle
+    g.fillStyle = '#14161a';
+    g.strokeStyle = '#2f9a48';
+    g.lineWidth = 13;
+    g.beginPath();
+    g.arc(middle[0], middle[1], 62, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.fillStyle = '#111111';
+    g.textAlign = 'center';
+    g.font = `bold 44px ${SANS}`;
+    g.fillText(show.short, middle[0], middle[1] + 118);
+    g.fillStyle = '#4a4a4a';
+    g.font = `26px ${SERIF}`;
+    g.fillText('tonight', middle[0], middle[1] + 152);
+
+    // a Set Stone, as /bacon/ draws one: a gem in its three colours, and who holds it
+    const gem = (r, colour) => {
+        g.fillStyle = colour;
+        g.beginPath();
+        g.moveTo(stone[0], stone[1] - r);
+        g.lineTo(stone[0] + r, stone[1]);
+        g.lineTo(stone[0], stone[1] + r);
+        g.lineTo(stone[0] - r, stone[1]);
+        g.closePath();
+        g.fill();
+    };
+    gem(46, '#111111');
+    gem(40, base);
+    gem(27, shadow);
+    gem(14, highlight);
+    g.fillStyle = '#111111';
+    g.font = `bold 34px ${SERIF}`;
+    g.textAlign = 'center';
+    g.fillText('you', stone[0], stone[1] - 84);
+    justNow(g, stone[0], stone[1], 64, [stone[0] - 152, stone[1] + 12]);
+
+    // and a ticket stub
+    g.save();
+    g.translate(stub[0], stub[1]);
+    g.rotate(-0.1);
+    g.fillStyle = '#e9e1c6';
+    g.strokeStyle = '#2a2018';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.rect(-62, -34, 124, 68);
+    g.fill();
+    g.stroke();
+    g.fillStyle = ground;
+    for (const side of [-62, 62]) {
+        g.beginPath();
+        g.arc(side, 0, 11, 0, Math.PI * 2);
+        g.fill();
+    }
+    g.fillStyle = '#2a2018';
+    g.font = `bold 34px ${SERIF}`;
+    g.textAlign = 'center';
+    g.fillText('161', 0, 12);
+    g.restore();
+    justNow(g, stub[0], stub[1], 84, [stub[0] - 166, stub[1] + 12]);
+    return canvas;
+}
+
 export function readerFace() {
     const [canvas, g] = board(256, 256);
     g.fillStyle = '#f4f4f2';
