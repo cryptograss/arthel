@@ -225,7 +225,8 @@
 
         {# null where the show has no stones: with nothing after the "=", the whole script failed to parse. #}
         const stone_price_wei = {{ show.stone_price | default("null") }}
-        const artist_id = {{ show.artist_id | default("null") }}
+        {# The loader names a show's artists `artist_ids`, from its file's name; the first is the one the contract knows the show by (chain_reading.js). #}
+        const artist_id = {{ show.artist_ids[0] | default("null") }}
         const blockheight = {{show.blockheight}}
 
         const setSongs = [

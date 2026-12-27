@@ -1,6 +1,7 @@
 import { describe, test, expect } from '@jest/globals';
 import nunjucks from 'nunjucks';
 import path from 'path';
+import { readFileSync } from 'fs';
 import { quietEmbed } from '../src/build_logic/utils/embeds.js';
 
 /**
@@ -184,6 +185,28 @@ describe('justinholmes.com', () => {
         expect(html).toContain('<h3 class="jh-year">2026</h3>');
         expect(html).toContain('set stones');
         expect((html.match(/<i class="traditional">/g) || []).length).toBe(3);
+    });
+
+    test("a show's page hands the strike form the show's artist number", () => {
+        // The loader gives a show `artist_ids`, from its file's name: ['0'] for 0-<block>, ['0', '7'] for 0_7-<block>.
+        // The page read `show.artist_id`, which nothing has set since 25 May 2025 (8127edb), so it sent null, the wallet
+        // library refused it, and no stone could be struck from a show's page.
+        expect(readFileSync('src/build_logic/show_and_set_data.js', 'utf8')).toContain('showYAMLData["artist_ids"] = ');
+        env.addGlobal('eco', links);
+        env.addGlobal('build', build);
+        env.addFilter('resolveGraph', () => false);
+        const draw = (more = {}) => env.render('reuse/single-show.njk', {
+            page_name: 'show_0-25519700', page_title: 'A show', imageMapping: {}, chainData: { vowelSoundContributions: [] }, basePath: '',
+            show: show(25519700, {
+                artist_ids: ['0'], has_set_stones_available: true, stone_price: '100000000000000000', rabbit_hashes: ['0xabc'],
+                sets: { 0: { songplays: [{ _song: song('Salt Creek'), teases: [] }], setstones: [] } }, ...more,
+            }),
+        });
+        expect(draw()).toContain('const artist_id = 0\n');
+        expect(draw()).toContain('const blockheight = 25519700\n');
+        expect(draw({ artist_ids: ['3'] })).toContain('const artist_id = 3\n');
+        expect(draw({ artist_ids: ['0', '7'] })).toContain('const artist_id = 0\n');      // two bands: the first, as chain_reading.js asks the contract
+        expect(draw({ artist_ids: undefined })).toContain('const artist_id = null\n');     // nothing to name: the script still parses
     });
 
     test('listen, the band, the songs, about and contact draw either way', () => {
