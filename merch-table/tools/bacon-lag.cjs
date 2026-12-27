@@ -29,13 +29,16 @@ const AGENT = { 'user-agent': 'merch-table-bacon-lag' };
 
 // Tonight's show as the graph names it. Justin's shows are artist 0 in arthel (src/data/shows/0-<block>.yaml).
 //
-// One night can be on the graph under two names (pickipedia 6f48556, 27 Dec 2026):
-//   arthel:show:0-<block>             from its file here, once the file names a band. /bacon/ counts a show as
-//                                     ours by this name (connectome-core.js shownFirst), and a stone hangs on
-//                                     no other (tools/set_stones.py attach). This is the one the check wants.
-//   wiki:Show:JustinHolmes-<block>    from its page on the wiki, once a person has verified who was on stage.
-//                                     Opened by this name the night says "Nothing of this plays here. Shown
-//                                     as a last resort.", and it holds no stones.
+// A stone hangs on one name, arthel:show:0-<block> (pickipedia's tools/set_stones.py attach), and it is the name
+// the table's screen opens. So it is the one the check wants. What puts a night under it depends on which
+// pickipedia is live:
+//   up to e2318f2 (27 Dec 2026)     only the show's file here, once it names a band. The show's page on the
+//                                   wiki, once a person has verified who was on stage, is a second night under
+//                                   a name of its own, wiki:Show:JustinHolmes-<block>: it says "Nothing of
+//                                   this plays here. Shown as a last resort.", and holds no stones.
+//   with one_night (fbad87f, on     the file naming a band, or the page's lineup verified. Either is enough,
+//   pickipedia:blu/one-night)       and both make one night, under arthel's name. The page's name is no entry
+//                                   of its own then: graph.json's `aka` points it at the night.
 const showKey = show => `arthel:show:0-${show.block}`;
 const pageKey = show => `wiki:Show:JustinHolmes-${show.block}`;
 
@@ -63,7 +66,7 @@ function judge({ key, graph, chainTotal, age, limit }) {
     return [
         ["tonight's show is on the graph", graph.show,
             graph.show ? `${key}, with ${graph.tonight.length} of its stones`
-                : graph.page ? `${key} isn't in it. Its page is, as ${graph.page}: no stone hangs on that name, so the show's file has to name the band`
+                : graph.page ? `${key} isn't in it. Its page is, as ${graph.page}: a night of its own, and no stone hangs on that name`
                     : `${key} isn't in it, so a stone of tonight's has nowhere to hang`],
         ['every Set Stone on the chain is on the graph', chainTotal !== null && missing === 0,
             chainTotal === null ? "the chain didn't answer" : `${graph.tokens.length} of ${chainTotal}${missing > 0 ? `: ${missing} the page can't draw yet` : ''}`],

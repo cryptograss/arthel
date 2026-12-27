@@ -155,21 +155,29 @@ every 221 to 376 seconds, and its file was live 82 to 185 seconds after each
 reading: a stone is in the file between a minute and a half and nine or ten
 minutes after it is struck, and a page that is already open never shows it.
 
-A night can be on the graph under two names, and the first check wants one of
-them:
+The first check wants the night under one name, `arthel:show:0-26983638`: a
+stone hangs on no other, and it is the address the table's screen opens. What
+puts the night there depends on which pickipedia is live.
 
-| Name | Where it comes from | What /bacon/ makes of it |
+| pickipedia | What puts the night under `arthel:show:0-26983638` | The show's wiki page, its lineup verified |
 | --- | --- | --- |
-| `arthel:show:0-26983638` | the show's file here, `src/data/shows/0-26983638.yaml`, once it has an `ensemble:` | One of our own shows: drawn from the first, and the only name a stone hangs on. |
-| `wiki:Show:JustinHolmes-26983638` | its page on the wiki, once a person has verified who was on stage | "Nothing of this plays here. Shown as a last resort." No stone hangs on it. |
+| up to `e2318f2` (live on 27 Dec 2026) | the show's file here, `src/data/shows/0-26983638.yaml`, once it has an `ensemble:` | a second night, `wiki:Show:JustinHolmes-26983638`: "Nothing of this plays here. Shown as a last resort." No stone hangs on it. |
+| with `one_night` (`fbad87f`, on `pickipedia:blu/one-night`) | the file naming its band, or the page's lineup verified: either is enough | the same night. The page's name is no entry of its own: `aka` in graph.json points it at the night, and the night takes the page's day, time and poster. |
 
-So a verified lineup on the wiki page doesn't pass the check, and the tool
-says so when it finds the night by its page's name only. The file has to name
-the band for another reason too: the site's build stops on a setlist with a
-cover in it while the show has no ensemble ("Show ensemble for this show is
-undefined"), and the strike form lists the set and its songs from that file.
-With both names on the graph, one night is there twice (the Bundy show and the
-first ETHPrague show are, today). Making them one is pickipedia's work.
+Up to `e2318f2` a verified lineup on the wiki page doesn't pass the check, and
+the tool says so when it finds the night by its page's name only; with both,
+one night is there twice (the Bundy show and the first ETHPrague show are, on
+27 Dec). Tried on `fbad87f` with the real page and the real file: the lineup
+verified is enough, and with the band in the file as well it is still one
+night.
+
+Whatever /bacon/ does, the show's file needs its band before its setlist. The
+site's build stops on a set with a cover in it while the show has no ensemble
+(`show_and_set_data.js`: "Show ensemble for this show is undefined, so we
+can't check whether this song is an original or cover."), and the strike form
+fills its set and its song of note from that file. Tried on `6768df5`: with a
+set that has Loser in it and no band the loader throws, and with the five
+names it loads.
 
 It times the file, and the file is the only way a stone reaches the page today.
 If the page comes to ask the chain itself (re's proposal on the docs page: the
@@ -192,5 +200,7 @@ has done its work, and the test that counts is one of the page, in pickipedia.
 
 Checked at block 26,719,101 (27 Dec 2026) against arthel `6768df5`, pickipedia
 `6f48556`, the docs page at revision 25597 and the lists at 25602 and 25538.
-The two names a night goes by were checked at block 26,719,377, against the
-same two commits, the graph made at 04:41Z that day, and the live /bacon/.
+The names a night goes by were checked at block 26,719,377 against the same
+two commits, the graph made at 04:41Z that day, and the live /bacon/; and at
+block 26,719,514 against pickipedia `e2318f2` and `fbad87f`. The tests of
+`fbad87f` were run: 1,020 pass in Python and 221 in node.

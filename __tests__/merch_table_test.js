@@ -303,8 +303,9 @@ describe('how far /bacon/ is behind the chain (tools/bacon-lag.cjs)', () => {
     });
 
     // Dee's has a page on the wiki too, and the graph reads a show off its page once a person has verified who
-    // was on stage: a second entry, under the page's name. No stone hangs on that one (pickipedia's
-    // tools/set_stones.py attach), so it isn't the show the check wants.
+    // was on stage. Up to pickipedia e2318f2 that is a second entry, under the page's name, and no stone hangs
+    // on it (tools/set_stones.py attach): it isn't the show the check wants. pickipedia's one_night (fbad87f)
+    // makes the two one night under the file's name, with the page's name in `aka` and no longer an entry.
     const page = lag.pageKey(SHOW);
     const fromItsPage = graph(['arthel:show:0-21940657', page], { 0: [[4, 0, [23, 10, 34]]] }, 1);
 
@@ -316,7 +317,7 @@ describe('how far /bacon/ is behind the chain (tools/bacon-lag.cjs)', () => {
         const given = { graph: read, chainTotal: 1, age: 12 };
         expect(verdicts(given)).toEqual([false, true, true]);
         expect(words(given)[0]).toBe("arthel:show:0-26983638 isn't in it. Its page is, as wiki:Show:JustinHolmes-26983638: "
-            + "no stone hangs on that name, so the show's file has to name the band");
+            + 'a night of its own, and no stone hangs on that name');
     });
 
     test('with both names on the graph, the stones are counted on the file\'s', () => {
