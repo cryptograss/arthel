@@ -82,7 +82,7 @@ export default {
                     to: path.resolve(outputDistDir, 'audio'),
                     noErrorOnMissing: true
                 },
-                // EPK - standalone site for epk.justinholmes.com
+                // epk.justinholmes.com: sends you to the press kit on the wiki, and keeps the old one (epk/.htaccess)
                 {
                     from: path.resolve(srcDir, '../epk'),
                     to: path.resolve(outputDistDir, '../epk.justinholmes.com'),

@@ -1,0 +1,11 @@
+# epk.justinholmes.com opens the press kit Justin is using now, which is a wiki page: User:JMyles/EPKs/2027-tour
+# (Justin, #interfaces.other-web, 27 Dec 2026). For another kit, change the one address below. It's a 302, so that no
+# browser holds on to this one.
+#
+# Rewrite rules rather than Redirect: they see the path from this folder, however the host finds its way here.
+RewriteEngine On
+RewriteRule ^(index(\.html)?)?$ https://pickipedia.xyz/epks/JMyles/2027-tour [R=302,L]
+
+# The kit that was here before, by the name Justin gave it on 17 Dec 2026.
+RewriteRule ^shady-grove-hero-pic/$ https://epk.justinholmes.com/shady-grove-hero-pic [R=302,L]
+RewriteRule ^shady-grove-hero-pic$ shady-grove-hero-pic.html [END]
