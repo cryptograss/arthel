@@ -28,16 +28,27 @@ const AGENT = { 'user-agent': 'merch-table-bacon-lag' };
 // ---------------------------------------------------------------- what the graph says
 
 // Tonight's show as the graph names it. Justin's shows are artist 0 in arthel (src/data/shows/0-<block>.yaml).
+//
+// One night can be on the graph under two names (pickipedia 6f48556, 27 Dec 2026):
+//   arthel:show:0-<block>             from its file here, once the file names a band. /bacon/ counts a show as
+//                                     ours by this name (connectome-core.js shownFirst), and a stone hangs on
+//                                     no other (tools/set_stones.py attach). This is the one the check wants.
+//   wiki:Show:JustinHolmes-<block>    from its page on the wiki, once a person has verified who was on stage.
+//                                     Opened by this name the night says "Nothing of this plays here. Shown
+//                                     as a last resort.", and it holds no stones.
 const showKey = show => `arthel:show:0-${show.block}`;
+const pageKey = show => `wiki:Show:JustinHolmes-${show.block}`;
 
 // What graph.json holds of the stones: which the page can draw, and when they were read off the chain.
-function stonesIn(graph, key) {
+// `page` is the night's other name, where it has one: whether the graph has it is said, and nothing more.
+function stonesIn(graph, key, page) {
     const music = graph.music || [];
     const at = music.findIndex(entry => Array.isArray(entry) && entry[0] === key);
     const placed = Object.values(graph.stones || {}).flat();
     const read = graph.stones_read || {};
     return {
         show: at >= 0,
+        page: page && music.some(entry => Array.isArray(entry) && entry[0] === page) ? page : null,
         tonight: at >= 0 ? (graph.stones || {})[String(at)] || [] : [],
         tokens: placed.map(stone => stone[0]).sort((a, b) => a - b),
         contract: read.contract || null,
@@ -51,7 +62,9 @@ function judge({ key, graph, chainTotal, age, limit }) {
     const missing = chainTotal - graph.tokens.length;
     return [
         ["tonight's show is on the graph", graph.show,
-            graph.show ? `${key}, with ${graph.tonight.length} of its stones` : `${key} isn't in it, so a stone of tonight's has nowhere to hang`],
+            graph.show ? `${key}, with ${graph.tonight.length} of its stones`
+                : graph.page ? `${key} isn't in it. Its page is, as ${graph.page}: no stone hangs on that name, so the show's file has to name the band`
+                    : `${key} isn't in it, so a stone of tonight's has nowhere to hang`],
         ['every Set Stone on the chain is on the graph', chainTotal !== null && missing === 0,
             chainTotal === null ? "the chain didn't answer" : `${graph.tokens.length} of ${chainTotal}${missing > 0 ? `: ${missing} the page can't draw yet` : ''}`],
         [`the graph's stones were read off the chain under ${limit} seconds ago`, age !== null && age < limit,
@@ -93,12 +106,12 @@ async function fileDate() {
     return response.headers.get('last-modified') || '';
 }
 
-async function readGraph(key) {
+async function readGraph(key, page) {
     const response = await fetch(GRAPH, { headers: AGENT });
     if (!response.ok) {
         throw new Error(`pickipedia.xyz answered ${response.status} for graph.json`);
     }
-    return { modified: response.headers.get('last-modified') || '', ...stonesIn(await response.json(), key) };
+    return { modified: response.headers.get('last-modified') || '', ...stonesIn(await response.json(), key, page) };
 }
 
 // ---------------------------------------------------------------- saying
@@ -106,8 +119,8 @@ async function readGraph(key) {
 const clock = seconds => new Date(seconds * 1000).toISOString().slice(11, 19) + 'Z';
 const now = () => Math.round(Date.now() / 1000);
 
-async function once(key, limit) {
-    const graph = await readGraph(key);
+async function once(key, limit, page) {
+    const graph = await readGraph(key, page);
     const [chainTotal, read, head] = await Promise.all([
         graph.contract ? supply(graph.contract).catch(() => null) : null,
         graph.block ? blockTime(graph.block).catch(() => null) : null,
@@ -123,7 +136,7 @@ async function once(key, limit) {
     return failed;
 }
 
-async function watch(key, seconds) {
+async function watch(key, seconds, page) {
     const until = seconds ? Date.now() + seconds * 1000 : Infinity;
     const waits = []; // seconds from a build's reading of the chain to its graph being live
     const gaps = []; // seconds between one reading and the next
@@ -148,7 +161,7 @@ async function watch(key, seconds) {
             if (date !== modified) {
                 const first = modified === null;
                 const seen = now();
-                const graph = await readGraph(key);
+                const graph = await readGraph(key, page);
                 modified = graph.modified;
                 contract = graph.contract;
                 const read = graph.block ? await blockTime(graph.block) : null;
@@ -163,7 +176,7 @@ async function watch(key, seconds) {
                 lastRead = read || lastRead;
                 console.log(`${clock(seen)}  graph  ${graph.tokens.length} stones, read off the chain at ${read ? clock(read) : '?'}`
                     + (wait !== null ? `, live ${wait} seconds later` : ' (already live when this began)')
-                    + (graph.show ? '' : "; tonight's show isn't in it"));
+                    + (graph.show ? '' : graph.page ? "; tonight's show is in it by its page's name only" : "; tonight's show isn't in it"));
                 for (const [total, at] of minted) {
                     if (graph.tokens.length >= total) {
                         console.log(`${clock(seen)}  stone ${total} is in the graph, ${seen - at} seconds after the chain had it. An open page still has to be opened again.`);
@@ -192,13 +205,13 @@ async function main(args) {
     const flag = name => (args.includes(name) ? Number(args[args.indexOf(name) + 1]) : NaN);
     const key = showKey(SHOW);
     if (args.includes('--watch')) {
-        await watch(key, flag('--for') || 0);
+        await watch(key, flag('--for') || 0, pageKey(SHOW));
         return 0;
     }
-    return once(key, flag('--limit') || 30);
+    return once(key, flag('--limit') || 30, pageKey(SHOW));
 }
 
-module.exports = { showKey, stonesIn, judge };
+module.exports = { showKey, pageKey, stonesIn, judge };
 
 if (require.main === module) {
     main(process.argv.slice(2)).then(failed => process.exit(failed ? 1 : 0)).catch(error => {

@@ -302,9 +302,34 @@ describe('how far /bacon/ is behind the chain (tools/bacon-lag.cjs)', () => {
         expect(key).toBe('arthel:show:0-26983638');
     });
 
+    // Dee's has a page on the wiki too, and the graph reads a show off its page once a person has verified who
+    // was on stage: a second entry, under the page's name. No stone hangs on that one (pickipedia's
+    // tools/set_stones.py attach), so it isn't the show the check wants.
+    const page = lag.pageKey(SHOW);
+    const fromItsPage = graph(['arthel:show:0-21940657', page], { 0: [[4, 0, [23, 10, 34]]] }, 1);
+
+    test("its page on the wiki has a name of its own, and that isn't the one a stone hangs on", () => {
+        expect(page).toBe('wiki:Show:JustinHolmes-26983638');
+        const read = lag.stonesIn(fromItsPage, key, page);
+        expect(read.show).toBe(false);
+        expect(read.page).toBe(page);
+        const given = { graph: read, chainTotal: 1, age: 12 };
+        expect(verdicts(given)).toEqual([false, true, true]);
+        expect(words(given)[0]).toBe("arthel:show:0-26983638 isn't in it. Its page is, as wiki:Show:JustinHolmes-26983638: "
+            + "no stone hangs on that name, so the show's file has to name the band");
+    });
+
+    test('with both names on the graph, the stones are counted on the file\'s', () => {
+        const both = graph(['arthel:show:0-21940657', key, page], { 0: [[4, 0, [23, 10, 34]]], 1: [[5, 0, [1, 2, 3]]] }, 2);
+        const read = lag.stonesIn(both, key, page);
+        expect(read.show).toBe(true);
+        expect(read.tonight.map(stone => stone[0])).toEqual([5]);
+        expect(verdicts({ graph: read, chainTotal: 2, age: 12 })).toEqual([true, true, true]);
+    });
+
     test('what the graph holds: which stones, and when they were read', () => {
         expect(lag.stonesIn(elsewhere, key)).toEqual({
-            show: false, tonight: [], tokens: [4], contract: '0x39269b3FddFc9bf0626e5CFe4424aa51A77f7678', block: 537035715, total: 1,
+            show: false, page: null, tonight: [], tokens: [4], contract: '0x39269b3FddFc9bf0626e5CFe4424aa51A77f7678', block: 537035715, total: 1,
         });
         const read = lag.stonesIn(tonight, key);
         expect(read.show).toBe(true);
@@ -313,7 +338,7 @@ describe('how far /bacon/ is behind the chain (tools/bacon-lag.cjs)', () => {
     });
 
     test('a graph with no stones in it at all still reads', () => {
-        expect(lag.stonesIn({ music: [[key, 'show']] }, key)).toEqual({ show: true, tonight: [], tokens: [], contract: null, block: null, total: null });
+        expect(lag.stonesIn({ music: [[key, 'show']] }, key)).toEqual({ show: true, page: null, tonight: [], tokens: [], contract: null, block: null, total: null });
         expect(lag.stonesIn({}, key).show).toBe(false);
     });
 
